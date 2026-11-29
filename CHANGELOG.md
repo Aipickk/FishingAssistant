@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.5
+
+- Fix: a window opened with the minimap button no longer stays on screen when the profession window shows another profession, so the assistants no longer stack. It comes back on its own profession tab, and when the profession window closes.
+
 ## 1.0.4
 
 - Fix: item names no longer stay on "Loading..." for items your character has never seen. The addon now also listens to the game's other item-data event and retries by itself for a few seconds.
@@ -32,6 +36,10 @@
 ---
 
 # Journal des modifications
+
+## 1.0.5
+
+- Correction : une fenêtre ouverte avec le bouton de la minicarte ne reste plus à l'écran quand la fenêtre de métier affiche un autre métier, les assistants ne s'empilent plus. Elle revient sur l'onglet de son métier, et quand la fenêtre de métier se ferme.
 
 ## 1.0.4
 
