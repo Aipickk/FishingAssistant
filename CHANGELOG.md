@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3
+
+- Fix: once you have moved the window, it now opens where you left it, also when it opens by itself with the profession window or when you switch profession tabs. `/fsh reset` puts it back next to the profession window.
+
 ## 1.0.2
 
 - New: the window also opens next to the profession window when you open its Fishing tab, and closes when you switch to another profession.
@@ -24,6 +28,10 @@
 ---
 
 # Journal des modifications
+
+## 1.0.3
+
+- Correction : une fois que tu as déplacé la fenêtre, elle s'ouvre maintenant là où tu l'as laissée, aussi quand elle s'ouvre toute seule avec la fenêtre de métier ou quand tu changes d'onglet de métier. `/peche reset` la remet à côté de la fenêtre de métier.
 
 ## 1.0.2
 
