@@ -65,7 +65,7 @@ end
 function ns.GetProfessionSkill()
     if GetProfessions and GetProfessionInfo then
         local list = { GetProfessions() }
-        for i = 1, 5 do
+        for i = 1, select("#", GetProfessions()) do
             local index = list[i]
             if index then
                 local _, _, rank, maxRank, _, _, skillLine, modifier = GetProfessionInfo(index)
@@ -74,10 +74,10 @@ function ns.GetProfessionSkill()
                 end
             end
         end
-        return nil
     end
 
-    -- Older clients: read the skill list and match the localized name.
+    -- Skill list (also used when GetProfessions does not list Fishing):
+    -- match the localized name.
     if GetNumSkillLines and GetSkillLineInfo then
         local wanted = ns.GetSpellName(ns.PROFESSION_SPELL)
         for i = 1, GetNumSkillLines() do

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- Fix: Fishing is now also found through the skill list when the game's profession list does not include it.
+
 ## 1.0.0
 
 - First release for WoW Forever (interface 16001).
@@ -16,6 +20,10 @@
 ---
 
 # Journal des modifications
+
+## 1.0.1
+
+- Correction : la Pêche est maintenant aussi trouvée par la liste des compétences quand la liste des métiers du jeu ne la contient pas.
 
 ## 1.0.0
 
