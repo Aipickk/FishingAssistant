@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0
+
+- New **Fish here** tab: what you catch in the zone you are in, with the share of each catch, from Wowhead's records for WoW Forever (52 zones).
+- For each catch: the Cooking recipes that use it, the Cooking skill they need (in red when yours is too low), whether you know them (read from Cooking Assistant when it is installed), and where to learn them: vendor and zone for your faction, monster, quest.
+- It also says which fish mostly come from schools, which catches open with a right-click, which ones are quest items, and which other professions use them.
+- Arrows show the other zones, and a "Here" button brings you back to your zone. New command: `/fsh here`.
+
 ## 1.0.6
 
 - Fix: closing the profession window no longer brings back a window it had hidden on another profession tab. Closing the profession window now closes the assistants with it, including one you had opened with the minimap button. A window opened by equipping a fishing pole still stays open while the pole is equipped.
@@ -40,6 +47,13 @@
 ---
 
 # Journal des modifications
+
+## 1.1.0
+
+- Nouvel onglet **Poissons ici** : ce que tu pêches dans ta zone, avec la part de chaque prise, d'après les relevés Wowhead pour WoW Forever (52 zones).
+- Pour chaque prise : les recettes de Cuisine qui l'utilisent, la compétence de Cuisine demandée (en rouge quand la tienne est trop basse), si tu les connais (lu dans Assistant Cuisine quand il est installé), et où les apprendre : vendeur et zone de ta faction, monstre, quête.
+- Il indique aussi les poissons qui viennent surtout des bancs, les prises qui s'ouvrent d'un clic droit, les objets de quête, et les autres métiers qui les utilisent.
+- Des flèches montrent les autres zones, et un bouton « Ici » te ramène à ta zone. Nouvelle commande : `/peche ici`.
 
 ## 1.0.6
 

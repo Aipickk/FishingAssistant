@@ -131,6 +131,191 @@ function ns.FindStepIndex(skill)
     return nil
 end
 
+----------------------------------------------------------------------
+-- Catches of a zone (no UI here, so it can be tested on its own)
+----------------------------------------------------------------------
+
+-- Skill in any profession, by skill line and the spell that names it.
+local function SkillByLine(skillLine, spellID)
+    if GetProfessions and GetProfessionInfo then
+        local list = { GetProfessions() }
+        for i = 1, select("#", GetProfessions()) do
+            local index = list[i]
+            if index then
+                local _, _, rank, _, _, _, line = GetProfessionInfo(index)
+                if line == skillLine then
+                    return rank
+                end
+            end
+        end
+    end
+    if GetNumSkillLines and GetSkillLineInfo then
+        local wanted = ns.GetSpellName(spellID)
+        for i = 1, GetNumSkillLines() do
+            local name, isHeader, _, rank = GetSkillLineInfo(i)
+            if not isHeader and wanted and name == wanted then
+                return rank
+            end
+        end
+    end
+    return nil
+end
+
+ns.COOKING_LINE, ns.COOKING_SPELL = 185, 2550
+
+function ns.GetCookingSkill()
+    return SkillByLine(ns.COOKING_LINE, ns.COOKING_SPELL)
+end
+
+-- Spell that names each profession, to show its name in the player's
+-- language.
+ns.PROFESSION_SPELLS = {
+    [171] = 2259, [129] = 3273, [197] = 3908, [165] = 2108, [164] = 2018,
+    [202] = 4036, [333] = 7411, [186] = 2575, [356] = 7620, [185] = 2550,
+}
+
+-- A Cooking recipe the character knows: from Cooking Assistant's list when
+-- it is installed, or from the spellbook.
+function ns.KnowsCookingRecipe(spellID)
+    local db = CookingAssistantCharDB
+    if type(db) == "table" and type(db.known) == "table" and db.known[spellID] then
+        return true
+    end
+    if IsPlayerSpell then
+        local ok, known = pcall(IsPlayerSpell, spellID)
+        if ok and known then
+            return true
+        end
+    end
+    return false
+end
+
+-- Area ID of the zone the player is in, if we have its catches.
+function ns.CurrentCatchZone()
+    local names = {}
+    if GetRealZoneText then
+        names[#names + 1] = GetRealZoneText()
+    end
+    if GetZoneText then
+        names[#names + 1] = GetZoneText()
+    end
+    if C_Map and C_Map.GetBestMapForUnit and C_Map.GetMapInfo then
+        local mapID = C_Map.GetBestMapForUnit("player")
+        local guard = 0
+        while mapID and guard < 4 do
+            local info = C_Map.GetMapInfo(mapID)
+            if not info then
+                break
+            end
+            names[#names + 1] = info.name
+            mapID = info.parentMapID
+            guard = guard + 1
+        end
+    end
+    for _, name in ipairs(names) do
+        if name and name ~= "" then
+            for areaID in pairs(ns.ZONE_CATCHES) do
+                if ns.ZoneName(areaID) == name then
+                    return areaID
+                end
+            end
+        end
+    end
+    return nil
+end
+
+-- Zones with catches, sorted by name in the player's language.
+function ns.CatchZoneList()
+    local list = {}
+    for areaID in pairs(ns.ZONE_CATCHES) do
+        list[#list + 1] = areaID
+    end
+    table.sort(list, function(a, b)
+        return (ns.ZoneName(a) or tostring(a)) < (ns.ZoneName(b) or tostring(b))
+    end)
+    return list
+end
+
+-- The zone after (step 1) or before (step -1) this one in the sorted list.
+function ns.NextCatchZone(areaID, step)
+    local list = ns.CatchZoneList()
+    if #list == 0 then
+        return nil
+    end
+    for i, id in ipairs(list) do
+        if id == areaID then
+            return list[(i - 1 + step) % #list + 1]
+        end
+    end
+    return list[1]
+end
+
+-- Share of a catch as text: "12%" or "2.5%".
+function ns.ShareText(tenths)
+    local number
+    if tenths >= 100 then
+        number = tostring(math.floor(tenths / 10 + 0.5))
+    else
+        number = string.format("%.1f", tenths / 10):gsub("%.", ns.L["DECIMAL"])
+    end
+    return string.format(ns.L["PERCENT"], number)
+end
+
+-- Detail lines for one catch: school, chest or quest item, Cooking recipes
+-- (known, or where to learn them), and other professions that use it.
+function ns.CatchLines(itemID)
+    local L = ns.L
+    local lines = {}
+    if ns.CATCH_SCHOOL[itemID] then
+        lines[#lines + 1] = L["CATCH_SCHOOL"]
+    end
+    local kind = ns.CATCH_KIND[itemID]
+    if kind == "chest" then
+        lines[#lines + 1] = L["CATCH_CHEST"]
+    elseif kind == "quest" then
+        lines[#lines + 1] = L["CATCH_QUEST"]
+    end
+    local recipes = ns.CATCH_RECIPES[itemID]
+    if recipes then
+        local cooking = ns.GetCookingSkill()
+        local cookingName = ns.GetSpellName(ns.COOKING_SPELL) or L["COOKING"]
+        for _, r in ipairs(recipes) do
+            local spellID, dishID, skill, recipeItem = r[1], r[2], r[3], r[4]
+            local dish = ns.GetItemName(dishID) or L["LOADING"]
+            local level = tostring(skill)
+            if not cooking or cooking < skill then
+                level = "|cffee6b59" .. level .. "|r"
+            end
+            local text = string.format(L["CATCH_RECIPE"], cookingName, level, dish)
+            if ns.KnowsCookingRecipe(spellID) then
+                text = text .. " - |cff6bdb66" .. L["KNOWN"] .. "|r"
+            else
+                local where = recipeItem and ns.RecipeSourceText(recipeItem, 1)
+                if where then
+                    text = text .. " - " .. (where:gsub("^%u", string.lower))
+                else
+                    text = text .. " - " .. L["SOURCE_UNKNOWN"]
+                end
+            end
+            lines[#lines + 1] = text
+        end
+    end
+    local profs = ns.CATCH_PROFESSIONS[itemID]
+    if profs then
+        local names = {}
+        for _, line in ipairs(profs) do
+            local name = ns.PROFESSION_SPELLS[line] and ns.GetSpellName(ns.PROFESSION_SPELLS[line])
+            if name then
+                names[#names + 1] = name
+            end
+        end
+        if #names > 0 then
+            lines[#lines + 1] = string.format(L["CATCH_ALSO"], table.concat(names, ", "))
+        end
+    end
+    return lines
+end
+
 local function Faction()
     local faction = UnitFactionGroup and UnitFactionGroup("player")
     if faction == "Alliance" then
@@ -558,6 +743,8 @@ SafeRegister("PLAYER_EQUIPMENT_CHANGED")
 SafeRegister("UNIT_INVENTORY_CHANGED")
 SafeRegister("TRADE_SKILL_SHOW")
 SafeRegister("TRADE_SKILL_CLOSE")
+SafeRegister("ZONE_CHANGED_NEW_AREA")
+SafeRegister("NEW_RECIPE_LEARNED")
 
 ----------------------------------------------------------------------
 -- Slash commands and addon compartment
@@ -570,6 +757,8 @@ SlashCmdList["FISHINGASSISTANT"] = function(msg)
     msg = strlower(strtrim(msg or ""))
     if msg == "gear" or msg == "equipement" or msg == "équipement" or msg == "list" then
         ns.ShowWindow("shop")
+    elseif msg == "here" or msg == "ici" or msg == "zone" or msg == "fish" or msg == "poissons" then
+        ns.ShowWindow("zone")
     elseif msg == "reset" then
         ns.ResetPosition()
         ns.Print(L["RESET_DONE"])

@@ -327,9 +327,10 @@ local function BuildShell()
 
     -- Tabs
     ui.tabs = {}
-    local tabWidth = (INNER - 6) / 2
-    local labels = { step = L["TAB_STEP"], shop = L["TAB_SHOP"] }
-    for i, key in ipairs({ "step", "shop" }) do
+    local tabWidth = (INNER - 12) / 3
+    local labels = { step = L["TAB_STEP"], shop = L["TAB_SHOP"], zone = L["TAB_ZONE"] }
+    local order = { "step", "shop", "zone" }
+    for i, key in ipairs(order) do
         local tab = FlatButton(frame, tabWidth, 26, labels[key])
         tab.key = key
         tab.underline = tab:CreateTexture(nil, "OVERLAY")
@@ -341,14 +342,14 @@ local function BuildShell()
             ns.SelectTab(self.key)
         end)
         ui.tabs[key] = tab
-        if i == 2 then
-            tab:SetPoint("LEFT", ui.tabs.step, "RIGHT", 6, 0)
+        if i > 1 then
+            tab:SetPoint("LEFT", ui.tabs[order[i - 1]], "RIGHT", 6, 0)
         end
     end
 
     -- Pages share the space under the tabs.
     ui.pages = {}
-    for _, key in ipairs({ "step", "shop" }) do
+    for _, key in ipairs(order) do
         local page = CreateFrame("Frame", nil, frame)
         page:SetPoint("TOPLEFT", ui.tabs.step, "BOTTOMLEFT", 0, -10)
         page:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -PAD, PAD)
@@ -649,6 +650,204 @@ local function RefreshShopPage(skill)
     ScrollBy(0)
 end
 
+
+----------------------------------------------------------------------
+-- Catches of the zone page
+----------------------------------------------------------------------
+
+local function UpdateZoneThumb()
+    local scroll, child = ui.zoneScroll, ui.zoneChild
+    local visible = scroll:GetHeight()
+    local total = child:GetHeight()
+    if total <= visible then
+        ui.zoneThumb:Hide()
+        return
+    end
+    local thumbHeight = math.max(24, visible * visible / total)
+    local offset = (visible - thumbHeight) * (scroll:GetVerticalScroll() / (total - visible))
+    ui.zoneThumb:SetHeight(thumbHeight)
+    ui.zoneThumb:ClearAllPoints()
+    ui.zoneThumb:SetPoint("TOPRIGHT", scroll, "TOPRIGHT", 6, -offset)
+    ui.zoneThumb:Show()
+end
+
+local function ZoneScrollBy(delta)
+    local scroll = ui.zoneScroll
+    local maxScroll = math.max(0, ui.zoneChild:GetHeight() - scroll:GetHeight())
+    local value = scroll:GetVerticalScroll() - delta * ROW_HEIGHT * 2
+    scroll:SetVerticalScroll(math.max(0, math.min(value, maxScroll)))
+    UpdateZoneThumb()
+end
+
+-- One catch: icon, name, share on the right, and detail lines under it.
+local function CatchRow(parent, width)
+    local row = CreateFrame("Frame", nil, parent)
+    row:SetWidth(width)
+    row:EnableMouse(true)
+
+    local hover = row:CreateTexture(nil, "BACKGROUND")
+    hover:SetAllPoints()
+    hover:SetColorTexture(1, 1, 1, 0.05)
+    hover:Hide()
+
+    row.icon = Icon(row, 26)
+    row.icon:SetPoint("TOPLEFT", 4, -4)
+
+    row.share = Text(row, "GameFontHighlight", C.gold)
+    row.share:SetPoint("TOPRIGHT", -6, -9)
+    row.share:SetJustifyH("RIGHT")
+
+    row.name = Text(row, "GameFontHighlight")
+    row.name:SetPoint("TOPLEFT", row.icon, "TOPRIGHT", 8, -5)
+    row.name:SetPoint("RIGHT", row.share, "LEFT", -8, 0)
+
+    row.detail = Text(row, "GameFontHighlightSmall", C.muted, width - 50)
+    row.detail:SetPoint("TOPLEFT", row.name, "BOTTOMLEFT", 0, -6)
+    row.detail:SetSpacing(2)
+
+    row:SetScript("OnEnter", function(self)
+        hover:Show()
+        ShowTooltip(self)
+    end)
+    row:SetScript("OnLeave", function()
+        hover:Hide()
+        HideTooltip()
+    end)
+    return row
+end
+
+local function BuildZonePage()
+    local page = ui.pages.zone
+    local width = INNER
+
+    ui.zonePrev = FlatButton(page, 26, 24, "<")
+    ui.zonePrev:SetPoint("TOPLEFT", 0, 0)
+    ui.zonePrev:SetScript("OnClick", function()
+        ns.zoneView = ns.NextCatchZone(ns.zoneView or ns.CurrentCatchZone(), -1)
+        ns.Refresh()
+    end)
+
+    ui.zoneHere = FlatButton(page, 64, 24, L["ZONE_HERE"])
+    ui.zoneHere:SetPoint("TOPRIGHT", 0, 0)
+    ui.zoneHere:SetScript("OnClick", function()
+        ns.zoneView = nil
+        ns.Refresh()
+    end)
+
+    ui.zoneNext = FlatButton(page, 26, 24, ">")
+    ui.zoneNext:SetPoint("RIGHT", ui.zoneHere, "LEFT", -6, 0)
+    ui.zoneNext:SetScript("OnClick", function()
+        ns.zoneView = ns.NextCatchZone(ns.zoneView or ns.CurrentCatchZone(), 1)
+        ns.Refresh()
+    end)
+
+    ui.zoneName = Text(page, "GameFontNormalLarge", C.gold)
+    ui.zoneName:SetPoint("LEFT", ui.zonePrev, "RIGHT", 8, 0)
+    ui.zoneName:SetPoint("RIGHT", ui.zoneNext, "LEFT", -8, 0)
+    ui.zoneName:SetJustifyH("CENTER")
+
+    ui.zoneInfo = Text(page, "GameFontHighlightSmall", C.muted, width)
+    ui.zoneInfo:SetPoint("TOPLEFT", ui.zonePrev, "BOTTOMLEFT", 2, -8)
+
+    local list = Box(page, C.card, C.cardBorder)
+    list:SetPoint("TOPLEFT", 0, -60)
+    list:SetPoint("BOTTOMRIGHT", 0, 22)
+    ui.zoneList = list
+
+    local scroll = CreateFrame("ScrollFrame", nil, list)
+    scroll:SetPoint("TOPLEFT", 4, -4)
+    scroll:SetPoint("BOTTOMRIGHT", -10, 4)
+    scroll:EnableMouseWheel(true)
+    scroll:SetScript("OnMouseWheel", function(_, delta)
+        ZoneScrollBy(delta)
+    end)
+    ui.zoneScroll = scroll
+
+    local child = CreateFrame("Frame", nil, scroll)
+    child:SetSize(width - 18, 1)
+    scroll:SetScrollChild(child)
+    ui.zoneChild = child
+
+    ui.zoneThumb = list:CreateTexture(nil, "OVERLAY")
+    ui.zoneThumb:SetWidth(3)
+    ui.zoneThumb:SetColorTexture(unpack(C.skillBar))
+
+    ui.zoneRows = {}
+
+    ui.zoneEmpty = Text(child, "GameFontHighlight", C.muted, width - 30)
+    ui.zoneEmpty:SetPoint("TOPLEFT", 8, -10)
+
+    ui.zoneCredit = Text(page, "GameFontDisableSmall", C.muted, width)
+    ui.zoneCredit:SetPoint("BOTTOMLEFT", 2, 2)
+    ui.zoneCredit:SetText(L["ZONE_CREDIT"])
+end
+
+local function RefreshZonePage()
+    local here = ns.CurrentCatchZone()
+    local areaID = ns.zoneView or here
+    local data = areaID and ns.ZONE_CATCHES[areaID]
+
+    local name = areaID and ns.ZoneName(areaID)
+    if not name then
+        name = GetRealZoneText and GetRealZoneText() or ""
+    end
+    ui.zoneName:SetText(name)
+    if ns.zoneView and ns.zoneView ~= here then
+        ui.zoneHere:Show()
+    else
+        ui.zoneHere:Hide()
+    end
+
+    local y = 0
+    local count = 0
+    if data then
+        if data.total < 1000 then
+            ui.zoneInfo:SetText(L["ZONE_FEW"])
+        else
+            ui.zoneInfo:SetText(L["ZONE_INFO"])
+        end
+        for i, entry in ipairs(data) do
+            local itemID, tenths = entry[1], entry[2]
+            local row = ui.zoneRows[i]
+            if not row then
+                row = CatchRow(ui.zoneChild, INNER - 18)
+                ui.zoneRows[i] = row
+            end
+            row.icon.texture:SetTexture(ns.GetItemIcon(itemID) or QUESTION)
+            row.name:SetText(ns.GetItemName(itemID) or L["LOADING"])
+            row.share:SetText(ns.ShareText(tenths))
+            row.tipKind, row.tipID = "item", itemID
+            local lines = ns.CatchLines(itemID)
+            local height = 34
+            if #lines > 0 then
+                row.detail:SetText(table.concat(lines, "\n"))
+                row.detail:Show()
+                height = math.max(height, 4 + 5 + row.name:GetStringHeight() + 6 + row.detail:GetStringHeight() + 8)
+            else
+                row.detail:SetText("")
+                row.detail:Hide()
+            end
+            row:SetHeight(height)
+            row:ClearAllPoints()
+            row:SetPoint("TOPLEFT", 0, -y)
+            row:Show()
+            y = y + height
+            count = i
+        end
+        ui.zoneEmpty:Hide()
+    else
+        ui.zoneInfo:SetText("")
+        ui.zoneEmpty:SetText(L["ZONE_NONE"])
+        ui.zoneEmpty:Show()
+        y = 40
+    end
+    for i = count + 1, #ui.zoneRows do
+        ui.zoneRows[i]:Hide()
+    end
+    ui.zoneChild:SetHeight(math.max(1, y))
+    ZoneScrollBy(0)
+end
+
 ----------------------------------------------------------------------
 -- Public functions
 ----------------------------------------------------------------------
@@ -660,6 +859,7 @@ function ns.CreateUI()
     BuildShell()
     BuildStepPage()
     BuildShopPage()
+    BuildZonePage()
     RestorePosition()
 end
 
@@ -807,6 +1007,8 @@ function ns.Refresh()
 
     if ns.db.tab == "shop" then
         RefreshShopPage(skill)
+    elseif ns.db.tab == "zone" then
+        RefreshZonePage()
     else
         RefreshStepPage(skill, bonus)
     end

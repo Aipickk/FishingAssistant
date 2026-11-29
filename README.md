@@ -1,6 +1,6 @@
 # Fishing Assistant
 
-**For World of Warcraft: Forever.** A small window that tells you where to fish to level Fishing from 1 to 300, whether fish will get away there, which pole and lure to use, and where to get every fishing item.
+**For World of Warcraft: Forever.** A small window that tells you where to fish to level Fishing from 1 to 300, whether fish will get away there, which pole and lure to use, where to get every fishing item, and what you catch in your zone with the Cooking recipes that use it.
 
 ## Features
 
@@ -10,6 +10,7 @@
 - **Where to get them**: for every pole, lure, piece of fishing gear, the Expert book and the camping blueprints: the vendor and zone (for your faction), the monster with its zone and level, the quest, or the container.
 - Reminds you to train the next rank when you reach it: Fishing trainers of your faction for Apprentice and Journeyman, the book *Expert Fishing - The Bass and You* sold by Old Man Heming in Booty Bay for Expert, and Nat Pagle's quest in Dustwallow Marsh for Artisan.
 - **Gear tab**: every pole, lure, piece of fishing gear and book you can get, with its bonus, the skill it needs, where to get it and whether you have it. A button hides what you already have.
+- **Fish here tab**: what you catch in the zone you are in and the share of each catch (from Wowhead's records for WoW Forever, 52 zones). For each catch: the Cooking recipes that use it, with the Cooking skill they need, whether you know them, and where to learn them (vendor and zone, monster, quest); the fish that mostly come from schools; the containers to open; quest items; and the other professions that use it. Arrows let you look at the other zones.
 - Opens by itself when you equip a fishing pole (and closes when you take it off), or next to the profession window when you open its Fishing tab (and closes when you switch to another profession). You can turn this off in the settings.
 - Item and zone names come from the game, so they appear in your client's language. The interface is in English and French.
 
@@ -17,6 +18,7 @@
 
 - `/fsh` or `/peche`: show or hide the window
 - `/fsh gear` or `/peche equipement`: open the gear tab
+- `/fsh here` or `/peche ici`: open the fish of the zone tab
 - `/fsh reset`: move the window back to its default position
 - `/fsh minimap` or `/peche minicarte`: show or hide the minimap button
 - `/fsh help` or `/peche aide`: list the commands
@@ -30,6 +32,7 @@
 
 - The bank is only counted after you have opened it once in the session.
 - The route follows Wowhead's Fishing guide for WoW Forever (updated 25 November 2026). Fishing skill only depends on how many fish you catch, not on the zone.
+- The catches of each zone come from the Fishing tab of Wowhead's WoW Forever zone pages (29 November 2026), schools included. When Wowhead has few records for a zone, the window says the shares are rough.
 
 ## License
 
@@ -39,7 +42,7 @@ MIT. Made by Aipickk.
 
 # Assistant Pêche
 
-**Pour World of Warcraft: Forever.** Une petite fenêtre qui te dit où pêcher pour monter la Pêche de 1 à 300, si les poissons vont s'échapper, quelle canne et quel appât utiliser, et où trouver chaque objet de pêche.
+**Pour World of Warcraft: Forever.** Une petite fenêtre qui te dit où pêcher pour monter la Pêche de 1 à 300, si les poissons vont s'échapper, quelle canne et quel appât utiliser, où trouver chaque objet de pêche, et ce que tu pêches dans ta zone avec les recettes de Cuisine qui l'utilisent.
 
 ## Fonctions
 
@@ -49,6 +52,7 @@ MIT. Made by Aipickk.
 - **Où les trouver** : pour chaque canne, appât, pièce d'équipement de pêche, le livre Expert et les plans de camping : le vendeur et sa zone (de ta faction), le monstre avec sa zone et son niveau, la quête ou le coffre.
 - Te rappelle d'apprendre le rang suivant au bon moment : les maîtres de pêche de ta faction pour Apprenti et Compagnon, le livre *Expert Fishing - The Bass and You* vendu par Old Man Heming à Baie-du-Butin pour Expert, et la quête de Nat Pagle au Marécage d'Âprefange pour Artisan.
 - **Onglet Équipement** : toutes les cannes, appâts, pièces d'équipement de pêche et livres que tu peux obtenir, avec leur bonus, la compétence demandée, où les trouver et si tu les as. Un bouton masque ce que tu as déjà.
+- **Onglet Poissons ici** : ce que tu pêches dans ta zone et la part de chaque prise (relevés Wowhead pour WoW Forever, 52 zones). Pour chaque prise : les recettes de Cuisine qui l'utilisent, avec la compétence de Cuisine demandée, si tu les connais et où les apprendre (vendeur et zone, monstre, quête) ; les poissons qui viennent surtout des bancs ; ce qui s'ouvre ; les objets de quête ; et les autres métiers qui l'utilisent. Des flèches permettent de voir les autres zones.
 - S'ouvre tout seul quand tu équipes une canne à pêche (et se ferme quand tu la ranges), ou à côté de la fenêtre de métier quand tu ouvres son onglet Pêche (et se ferme quand tu passes à un autre métier). Tu peux le désactiver dans les réglages.
 - Les noms des objets et des zones viennent du jeu, dans la langue de ton client. L'interface est en français et en anglais.
 
@@ -56,6 +60,7 @@ MIT. Made by Aipickk.
 
 - `/peche` ou `/fsh` : afficher ou cacher la fenêtre
 - `/peche equipement` ou `/fsh gear` : ouvrir l'onglet équipement
+- `/peche ici` ou `/fsh here` : ouvrir l'onglet des poissons de la zone
 - `/peche reset` : replacer la fenêtre à sa position de départ
 - `/peche minicarte` ou `/fsh minimap` : afficher ou cacher le bouton de la minicarte
 - `/peche aide` ou `/fsh help` : lister les commandes
@@ -69,6 +74,7 @@ MIT. Made by Aipickk.
 
 - La banque n'est comptée qu'après l'avoir ouverte une fois dans la session.
 - La route suit le guide de la Pêche de Wowhead pour WoW Forever (mis à jour le 25 novembre 2026). La compétence de Pêche ne dépend que du nombre de poissons attrapés, pas de la zone.
+- Les prises de chaque zone viennent de l'onglet Pêche des pages de zone Wowhead pour WoW Forever (29 novembre 2026), bancs compris. Quand Wowhead a peu de relevés pour une zone, la fenêtre précise que les parts sont approximatives.
 
 ## Licence
 
