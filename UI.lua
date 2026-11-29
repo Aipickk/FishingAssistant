@@ -9,6 +9,7 @@ local WIDTH, HEIGHT = 380, 620
 local PAD = 14
 local INNER = WIDTH - PAD * 2
 local ROW_HEIGHT = 34
+local MENU_ROW = 20
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 local LOGO = "Interface\\AddOns\\FishingAssistant\\Media\\Logo"
 ns.OPTIONS = { logo = LOGO, angle = 295, checks = { { "AUTO_OPEN", function() return ns.db.autoOpen end, function(v) ns.db.autoOpen = v end } } }
@@ -720,34 +721,68 @@ local function BuildZonePage()
     local page = ui.pages.zone
     local width = INNER
 
-    ui.zonePrev = FlatButton(page, 26, 24, "<")
-    ui.zonePrev:SetPoint("TOPLEFT", 0, 0)
-    ui.zonePrev:SetScript("OnClick", function()
-        ns.zoneView = ns.NextCatchZone(ns.zoneView or ns.CurrentCatchZone(), -1)
-        ns.Refresh()
-    end)
-
-    ui.zoneHere = FlatButton(page, 64, 24, L["ZONE_HERE"])
+    -- Zone picker: a drop-down list of every zone with catches.
+    ui.zoneHere = FlatButton(page, 64, 26, L["ZONE_HERE"])
     ui.zoneHere:SetPoint("TOPRIGHT", 0, 0)
     ui.zoneHere:SetScript("OnClick", function()
         ns.zoneView = nil
+        ui.zoneMenu:Hide()
         ns.Refresh()
     end)
 
-    ui.zoneNext = FlatButton(page, 26, 24, ">")
-    ui.zoneNext:SetPoint("RIGHT", ui.zoneHere, "LEFT", -6, 0)
-    ui.zoneNext:SetScript("OnClick", function()
-        ns.zoneView = ns.NextCatchZone(ns.zoneView or ns.CurrentCatchZone(), 1)
-        ns.Refresh()
+    local drop = FlatButton(page, width - 70, 26, "")
+    drop:SetPoint("TOPLEFT", 0, 0)
+    drop.label:ClearAllPoints()
+    drop.label:SetPoint("LEFT", 10, 0)
+    drop.label:SetPoint("RIGHT", -26, 0)
+    drop.label:SetJustifyH("LEFT")
+    drop.label:SetWordWrap(false)
+    drop.arrow = drop:CreateTexture(nil, "OVERLAY")
+    drop.arrow:SetSize(16, 16)
+    drop.arrow:SetPoint("RIGHT", -6, 0)
+    drop.arrow:SetTexture("Interface\\Buttons\\Arrow-Down-Up")
+    drop:SetScript("OnClick", function()
+        if ui.zoneMenu:IsShown() then
+            ui.zoneMenu:Hide()
+        else
+            ns.OpenZoneMenu()
+        end
     end)
+    ui.zoneDrop = drop
 
-    ui.zoneName = Text(page, "GameFontNormalLarge", C.gold)
-    ui.zoneName:SetPoint("LEFT", ui.zonePrev, "RIGHT", 8, 0)
-    ui.zoneName:SetPoint("RIGHT", ui.zoneNext, "LEFT", -8, 0)
-    ui.zoneName:SetJustifyH("CENTER")
+    -- The list itself, above everything else in the window.
+    local menu = Box(page, C.header, C.border)
+    menu:SetFrameStrata("DIALOG")
+    menu:SetPoint("TOPLEFT", drop, "BOTTOMLEFT", 0, -2)
+    menu:SetWidth(width - 70)
+    menu:EnableMouse(true)
+    menu:Hide()
+    ui.zoneMenu = menu
+
+    local menuScroll = CreateFrame("ScrollFrame", nil, menu)
+    menuScroll:SetPoint("TOPLEFT", 4, -4)
+    menuScroll:SetPoint("BOTTOMRIGHT", -8, 4)
+    menuScroll:EnableMouseWheel(true)
+    menuScroll:SetScript("OnMouseWheel", function(self, delta)
+        local maxScroll = math.max(0, ui.zoneMenuChild:GetHeight() - self:GetHeight())
+        local value = self:GetVerticalScroll() - delta * MENU_ROW * 3
+        self:SetVerticalScroll(math.max(0, math.min(value, maxScroll)))
+    end)
+    ui.zoneMenuScroll = menuScroll
+
+    local menuChild = CreateFrame("Frame", nil, menuScroll)
+    menuChild:SetSize(width - 82, 1)
+    menuScroll:SetScrollChild(menuChild)
+    ui.zoneMenuChild = menuChild
+    ui.zoneMenuRows = {}
+
+    -- Closing the tab or the window closes the list too.
+    page:SetScript("OnHide", function()
+        menu:Hide()
+    end)
 
     ui.zoneInfo = Text(page, "GameFontHighlightSmall", C.muted, width)
-    ui.zoneInfo:SetPoint("TOPLEFT", ui.zonePrev, "BOTTOMLEFT", 2, -8)
+    ui.zoneInfo:SetPoint("TOPLEFT", ui.zoneDrop, "BOTTOMLEFT", 2, -8)
 
     local list = Box(page, C.card, C.cardBorder)
     list:SetPoint("TOPLEFT", 0, -60)
@@ -782,6 +817,70 @@ local function BuildZonePage()
     ui.zoneCredit:SetText(L["ZONE_CREDIT"])
 end
 
+-- Fills and opens the zone list: every zone with catches, sorted by name,
+-- your zone marked, the zone on screen highlighted.
+function ns.OpenZoneMenu()
+    local here = ns.CurrentCatchZone()
+    local current = ns.zoneView or here
+    local list = ns.CatchZoneList()
+    local width = ui.zoneMenuChild:GetWidth()
+    for i, areaID in ipairs(list) do
+        local row = ui.zoneMenuRows[i]
+        if not row then
+            row = CreateFrame("Button", nil, ui.zoneMenuChild)
+            row:SetSize(width, MENU_ROW)
+            row:SetPoint("TOPLEFT", 0, -(i - 1) * MENU_ROW)
+            row.bg = row:CreateTexture(nil, "BACKGROUND")
+            row.bg:SetAllPoints()
+            row.bg:SetColorTexture(unpack(C.tabOn))
+            row.hover = row:CreateTexture(nil, "BORDER")
+            row.hover:SetAllPoints()
+            row.hover:SetColorTexture(1, 1, 1, 0.08)
+            row.hover:Hide()
+            row.text = Text(row, "GameFontHighlight")
+            row.text:SetPoint("LEFT", 6, 0)
+            row.text:SetPoint("RIGHT", -6, 0)
+            row:SetScript("OnEnter", function(self) self.hover:Show() end)
+            row:SetScript("OnLeave", function(self) self.hover:Hide() end)
+            row:SetScript("OnClick", function(self)
+                ns.zoneView = (self.areaID ~= ns.CurrentCatchZone()) and self.areaID or nil
+                ui.zoneMenu:Hide()
+                ns.Refresh()
+            end)
+            ui.zoneMenuRows[i] = row
+        end
+        row.areaID = areaID
+        local name = ns.ZoneName(areaID) or tostring(areaID)
+        if areaID == here then
+            name = name .. " " .. L["ZONE_YOURS"]
+        end
+        row.text:SetText(name)
+        row.text:SetTextColor(unpack(areaID == current and C.gold or C.text))
+        if areaID == current then
+            row.bg:Show()
+        else
+            row.bg:Hide()
+        end
+        row:Show()
+    end
+    for i = #list + 1, #ui.zoneMenuRows do
+        ui.zoneMenuRows[i]:Hide()
+    end
+    ui.zoneMenuChild:SetHeight(math.max(1, #list * MENU_ROW))
+    local height = math.min(#list * MENU_ROW, 14 * MENU_ROW) + 8
+    ui.zoneMenu:SetHeight(height)
+    -- Start with the zone on screen in view.
+    local index = 1
+    for i, areaID in ipairs(list) do
+        if areaID == current then
+            index = i
+        end
+    end
+    local maxScroll = math.max(0, #list * MENU_ROW - (height - 8))
+    ui.zoneMenuScroll:SetVerticalScroll(math.max(0, math.min((index - 4) * MENU_ROW, maxScroll)))
+    ui.zoneMenu:Show()
+end
+
 local function RefreshZonePage()
     local here = ns.CurrentCatchZone()
     local areaID = ns.zoneView or here
@@ -791,7 +890,7 @@ local function RefreshZonePage()
     if not name then
         name = GetRealZoneText and GetRealZoneText() or ""
     end
-    ui.zoneName:SetText(name)
+    ui.zoneDrop.label:SetText(name)
     if ns.zoneView and ns.zoneView ~= here then
         ui.zoneHere:Show()
     else

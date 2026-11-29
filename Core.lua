@@ -236,20 +236,6 @@ function ns.CatchZoneList()
     return list
 end
 
--- The zone after (step 1) or before (step -1) this one in the sorted list.
-function ns.NextCatchZone(areaID, step)
-    local list = ns.CatchZoneList()
-    if #list == 0 then
-        return nil
-    end
-    for i, id in ipairs(list) do
-        if id == areaID then
-            return list[(i - 1 + step) % #list + 1]
-        end
-    end
-    return list[1]
-end
-
 -- Share of a catch as text: "12%" or "2.5%".
 function ns.ShareText(tenths)
     local number
