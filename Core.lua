@@ -1,0 +1,406 @@
+local addonName, ns = ...
+local L = ns.L
+
+----------------------------------------------------------------------
+-- Small wrappers so the addon works with both the modern C_ APIs and
+-- the older global functions.
+----------------------------------------------------------------------
+
+function ns.GetSpellName(spellID)
+    if C_Spell and C_Spell.GetSpellName then
+        return C_Spell.GetSpellName(spellID)
+    elseif GetSpellInfo then
+        return (GetSpellInfo(spellID))
+    end
+end
+
+function ns.GetSpellIcon(spellID)
+    if C_Spell and C_Spell.GetSpellTexture then
+        return C_Spell.GetSpellTexture(spellID)
+    elseif GetSpellTexture then
+        return GetSpellTexture(spellID)
+    end
+end
+
+-- Item names can be missing until the client has loaded them. In that
+-- case we ask for the data and return nil; GET_ITEM_INFO_RECEIVED will
+-- refresh the window when it arrives.
+function ns.GetItemName(itemID)
+    local name
+    if C_Item and C_Item.GetItemNameByID then
+        name = C_Item.GetItemNameByID(itemID)
+    elseif GetItemInfo then
+        name = GetItemInfo(itemID)
+    end
+    if not name and C_Item and C_Item.RequestLoadItemDataByID then
+        C_Item.RequestLoadItemDataByID(itemID)
+    end
+    return name
+end
+
+function ns.GetItemIcon(itemID)
+    if C_Item and C_Item.GetItemIconByID then
+        return C_Item.GetItemIconByID(itemID)
+    elseif GetItemIcon then
+        return GetItemIcon(itemID)
+    end
+end
+
+-- Count in bags and bank (the bank only counts once it has been opened).
+function ns.GetItemCount(itemID)
+    if C_Item and C_Item.GetItemCount then
+        return C_Item.GetItemCount(itemID, true) or 0
+    elseif GetItemCount then
+        return GetItemCount(itemID, true) or 0
+    end
+    return 0
+end
+
+----------------------------------------------------------------------
+-- Fishing skill
+----------------------------------------------------------------------
+
+-- Returns skill, maxSkill, bonus (from pole, lure and gear), or nil if
+-- Fishing is not learned.
+function ns.GetProfessionSkill()
+    if GetProfessions and GetProfessionInfo then
+        local list = { GetProfessions() }
+        for i = 1, 5 do
+            local index = list[i]
+            if index then
+                local _, _, rank, maxRank, _, _, skillLine, modifier = GetProfessionInfo(index)
+                if skillLine == ns.SKILL_LINE then
+                    return rank, maxRank, modifier or 0
+                end
+            end
+        end
+        return nil
+    end
+
+    -- Older clients: read the skill list and match the localized name.
+    if GetNumSkillLines and GetSkillLineInfo then
+        local wanted = ns.GetSpellName(ns.PROFESSION_SPELL)
+        for i = 1, GetNumSkillLines() do
+            local name, isHeader, _, rank, _, modifier, maxRank = GetSkillLineInfo(i)
+            if not isHeader and wanted and name == wanted then
+                return rank, maxRank, modifier or 0
+            end
+        end
+    end
+    return nil
+end
+
+----------------------------------------------------------------------
+-- Route logic (no UI here, so it can be tested on its own)
+----------------------------------------------------------------------
+
+-- Index of the step to work on at this skill, or nil once at 300.
+function ns.FindStepIndex(skill)
+    for i, step in ipairs(ns.STEPS) do
+        if skill < step.max then
+            return i
+        end
+    end
+    return nil
+end
+
+local function Faction()
+    local faction = UnitFactionGroup and UnitFactionGroup("player")
+    if faction == "Alliance" then
+        return "A"
+    elseif faction == "Horde" then
+        return "H"
+    end
+    return nil
+end
+ns.Faction = Faction
+
+local function SideOK(side)
+    local mine = Faction()
+    return not side or side == "AH" or not mine or side == mine
+end
+
+-- Zone names of a step for the player's faction: "Zone, Zone or Zone".
+function ns.StepZones(step)
+    local mine = Faction()
+    local names = {}
+    local function Add(list)
+        for _, id in ipairs(list or {}) do
+            local name = ns.ZoneName(id)
+            if name then
+                names[#names + 1] = name
+            end
+        end
+    end
+    if mine then
+        Add(step.zones[mine])
+    else
+        Add(step.zones.A)
+        Add(step.zones.H)
+    end
+    Add(step.zones.N)
+    if #names <= 1 then
+        return names[1] or ""
+    end
+    return table.concat(names, ", ", 1, #names - 1) .. ns.L["OR"] .. names[#names]
+end
+
+-- Up to "max" Fishing trainers of the player's faction: "Name (Zone)".
+function ns.TrainerText(max)
+    local parts = {}
+    for _, t in ipairs(ns.TRAINERS) do
+        if SideOK(t[3]) and #parts < (max or 3) then
+            local zone = ns.ZoneName(t[2])
+            parts[#parts + 1] = zone and string.format("%s (%s)", t[1], zone) or t[1]
+        end
+    end
+    return table.concat(parts, ns.L["OR"])
+end
+
+local function Usable(entry, skill)
+    return skill >= entry.min and SideOK(entry.side)
+end
+
+-- Character level needed to get an item: the level of the monster that
+-- drops it or of the quest that gives it (0 when bought or unknown).
+local function SourceLevel(itemID)
+    local src = ns.SOURCES and ns.SOURCES[itemID]
+    if not src or src.vendors then
+        return 0
+    end
+    local level
+    for _, d in ipairs(src.drops or {}) do
+        local n = tonumber((d[3] or ""):match("^(%d+)"))
+        if n and (not level or n < level) then
+            level = n
+        end
+    end
+    for _, q in ipairs(src.quests or {}) do
+        if SideOK(q[5] == 1 and "A" or q[5] == 2 and "H" or "AH") and q[4] and q[4] > 0
+            and (not level or q[4] < level) then
+            level = q[4]
+        end
+    end
+    return level or 0
+end
+
+-- Best fishing pole for the player: one they own, or one they can get at
+-- their level (bought, or from a monster or quest of their level).
+function ns.BestPole(skill)
+    local level = UnitLevel and UnitLevel("player") or 60
+    local best
+    for _, e in ipairs(ns.FISHING_ITEMS) do
+        if e.kind == "pole" and Usable(e, skill) and (not best or e.boost > best.boost) then
+            local owned = ns.GetItemCount(e.item) > 0
+                or ((C_Item and C_Item.IsEquippedItem or IsEquippedItem) and (C_Item and C_Item.IsEquippedItem or IsEquippedItem)(e.item))
+            if owned or SourceLevel(e.item) <= level + 2 then
+                best = e
+            end
+        end
+    end
+    return best
+end
+
+-- Lure to use: the best one the player already has, unless a vendor sells a
+-- better one they can use; otherwise the best lure sold by vendors.
+function ns.BestLure(skill)
+    local owned, bought
+    for _, e in ipairs(ns.FISHING_ITEMS) do
+        if e.kind == "lure" and Usable(e, skill) then
+            if ns.GetItemCount(e.item) > 0 and (not owned or e.boost > owned.boost) then
+                owned = e
+            end
+            if e.buy and (not bought or e.boost > bought.boost) then
+                bought = e
+            end
+        end
+    end
+    if owned and (not bought or owned.boost >= bought.boost) then
+        return owned
+    end
+    return bought or owned
+end
+
+-- Every fishing item the player's faction can get, in the order of the data.
+function ns.GearList()
+    local list = {}
+    for _, e in ipairs(ns.FISHING_ITEMS) do
+        if SideOK(e.side) then
+            list[#list + 1] = e
+        end
+    end
+    return list
+end
+
+-- True when the item in the main hand is a fishing pole.
+function ns.HasPoleEquipped()
+    local item = GetInventoryItemID and GetInventoryItemID("player", 16)
+    if not item then
+        return false
+    end
+    local getter = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
+    if not getter then
+        return false
+    end
+    local _, _, _, _, _, classID, subClassID = getter(item)
+    return classID == 2 and subClassID == ns.FISHING_POLE_SUBCLASS
+end
+
+----------------------------------------------------------------------
+-- Opening when a fishing pole is equipped
+----------------------------------------------------------------------
+
+local autoOpened, hadPole = false, nil
+
+local function OnEquipmentChanged()
+    local hasPole = ns.HasPoleEquipped()
+    if hasPole == hadPole then
+        return
+    end
+    local before = hadPole
+    hadPole = hasPole
+    if before == nil or not ns.db.autoOpen then
+        return
+    end
+    if hasPole then
+        if ns.ShowAuto then
+            autoOpened = ns.ShowAuto()
+        end
+    elseif autoOpened then
+        if ns.HideAuto then
+            ns.HideAuto()
+        end
+        autoOpened = false
+    end
+end
+
+function ns.NextRankHint(skill, maxSkill)
+    if maxSkill >= ns.MAX_SKILL then
+        return nil
+    end
+    for _, rank in ipairs(ns.RANKS) do
+        if rank.max > maxSkill then
+            if skill >= rank.learnAt then
+                return rank
+            end
+            return nil
+        end
+    end
+    return nil
+end
+
+----------------------------------------------------------------------
+-- Saved settings
+----------------------------------------------------------------------
+
+local defaults = {
+    shown = true,
+    tab = "step",
+    hideDone = false,
+    autoOpen = true,
+}
+
+local function InitDB()
+    FishingAssistantDB = FishingAssistantDB or {}
+    for key, value in pairs(defaults) do
+        if FishingAssistantDB[key] == nil then
+            FishingAssistantDB[key] = value
+        end
+    end
+    ns.db = FishingAssistantDB
+end
+
+----------------------------------------------------------------------
+-- Chat output
+----------------------------------------------------------------------
+
+function ns.Print(text)
+    DEFAULT_CHAT_FRAME:AddMessage("|cff4fc3e8" .. L["TITLE"] .. "|r: " .. text)
+end
+
+----------------------------------------------------------------------
+-- Events
+----------------------------------------------------------------------
+
+local eventFrame = CreateFrame("Frame")
+local refreshQueued = false
+
+-- Many events can fire at once (looting, crafting); refresh once.
+function ns.QueueRefresh()
+    if refreshQueued then
+        return
+    end
+    refreshQueued = true
+    C_Timer.After(0.2, function()
+        refreshQueued = false
+        if ns.Refresh then
+            ns.Refresh()
+        end
+    end)
+end
+
+-- Some events do not exist in every client; skip those quietly.
+local function SafeRegister(event)
+    pcall(eventFrame.RegisterEvent, eventFrame, event)
+end
+
+eventFrame:SetScript("OnEvent", function(_, event, arg1)
+    if event == "PLAYER_EQUIPMENT_CHANGED" then
+        OnEquipmentChanged()
+        ns.QueueRefresh()
+        return
+    end
+    if event == "ADDON_LOADED" and arg1 == addonName then
+        InitDB()
+    elseif event == "PLAYER_LOGIN" then
+        ns.CreateUI()
+        if ns.db.shown then
+            ns.ShowWindow()
+        end
+        -- Remember whether a pole is already in hand, without opening anything.
+        C_Timer.After(1, function()
+            hadPole = ns.HasPoleEquipped()
+        end)
+    else
+        ns.QueueRefresh()
+    end
+end)
+
+eventFrame:RegisterEvent("ADDON_LOADED")
+eventFrame:RegisterEvent("PLAYER_LOGIN")
+SafeRegister("SKILL_LINES_CHANGED")
+SafeRegister("CHAT_MSG_SKILL")
+SafeRegister("BAG_UPDATE_DELAYED")
+SafeRegister("BANKFRAME_OPENED")
+SafeRegister("GET_ITEM_INFO_RECEIVED")
+SafeRegister("PLAYER_LEVEL_UP")
+SafeRegister("PLAYER_EQUIPMENT_CHANGED")
+SafeRegister("UNIT_INVENTORY_CHANGED")
+
+----------------------------------------------------------------------
+-- Slash commands and addon compartment
+----------------------------------------------------------------------
+
+SLASH_FISHINGASSISTANT1 = "/fsh"
+SLASH_FISHINGASSISTANT2 = "/peche"
+SLASH_FISHINGASSISTANT3 = "/pêche"
+SlashCmdList["FISHINGASSISTANT"] = function(msg)
+    msg = strlower(strtrim(msg or ""))
+    if msg == "gear" or msg == "equipement" or msg == "équipement" or msg == "list" then
+        ns.ShowWindow("shop")
+    elseif msg == "reset" then
+        ns.ResetPosition()
+        ns.Print(L["RESET_DONE"])
+    elseif msg == "minimap" or msg == "minicarte" then
+        local m = ns.db.minimap or {}
+        ns.SetMinimapButtonShown(m.hide == true)
+    elseif msg == "help" or msg == "aide" or msg == "?" then
+        ns.Print(L["HELP"])
+    else
+        ns.ToggleWindow()
+    end
+end
+
+function FishingAssistant_OnAddonCompartmentClick()
+    ns.ToggleWindow()
+end

@@ -1,0 +1,75 @@
+# Fishing Assistant
+
+**For World of Warcraft: Forever.** A small window that tells you where to fish to level Fishing from 1 to 300, whether fish will get away there, which pole and lure to use, and where to get every fishing item.
+
+## Features
+
+- Detects your Fishing skill and shows the current step of the route: where to fish for your faction (starting zone, capital city, Dustwallow Marsh or Stranglethorn Vale, Tanaris) and how many points are left.
+- Shows your effective skill (your skill plus the bonus of your pole, lure and gear) and the skill at which no fish gets away in those zones. Below it, it tells you to use a lure.
+- **Your fishing gear**: the best pole you can use and get at your level, and the lure to use, with what you have in your bags and bank.
+- **Where to get them**: for every pole, lure, piece of fishing gear, the Expert book and the camping blueprints: the vendor and zone (for your faction), the monster with its zone and level, the quest, or the container.
+- Reminds you to train the next rank when you reach it: Fishing trainers of your faction for Apprentice and Journeyman, the book *Expert Fishing - The Bass and You* sold by Old Man Heming in Booty Bay for Expert, and Nat Pagle's quest in Dustwallow Marsh for Artisan.
+- **Gear tab**: every pole, lure, piece of fishing gear and book you can get, with its bonus, the skill it needs, where to get it and whether you have it. A button hides what you already have.
+- Opens by itself when you equip a fishing pole, and closes when you take it off. You can turn this off in the settings.
+- Item and zone names come from the game, so they appear in your client's language. The interface is in English and French.
+
+## Commands
+
+- `/fsh` or `/peche`: show or hide the window
+- `/fsh gear` or `/peche equipement`: open the gear tab
+- `/fsh reset`: move the window back to its default position
+- `/fsh minimap` or `/peche minicarte`: show or hide the minimap button
+- `/fsh help` or `/peche aide`: list the commands
+
+## Minimap button and settings
+
+- A button sits around the minimap: left click opens or closes the window, right click opens the settings, and you can drag it around the minimap.
+- Fishing Assistant has its own page in the game menu: Options > AddOns > Fishing Assistant. It has a checkbox for the minimap button and one for opening the window when you equip a fishing pole.
+
+## Notes
+
+- The bank is only counted after you have opened it once in the session.
+- The route follows Wowhead's Fishing guide for WoW Forever (updated 25 November 2026). Fishing skill only depends on how many fish you catch, not on the zone.
+
+## License
+
+MIT. Made by Aipickk.
+
+---
+
+# Assistant Pêche
+
+**Pour World of Warcraft: Forever.** Une petite fenêtre qui te dit où pêcher pour monter la Pêche de 1 à 300, si les poissons vont s'échapper, quelle canne et quel appât utiliser, et où trouver chaque objet de pêche.
+
+## Fonctions
+
+- Détecte ta compétence de Pêche et affiche l'étape actuelle de la route : où pêcher selon ta faction (zone de départ, capitale, Marécage d'Âprefange ou Strangleronce, Tanaris) et combien de points il reste.
+- Affiche ta compétence effective (ta compétence plus le bonus de ta canne, de ton appât et de ton équipement) et la compétence à partir de laquelle plus aucun poisson ne s'échappe dans ces zones. En dessous, il te dit d'utiliser un appât.
+- **Ton équipement de pêche** : la meilleure canne que tu peux utiliser et obtenir à ton niveau, et l'appât à utiliser, avec ce que tu as dans tes sacs et ta banque.
+- **Où les trouver** : pour chaque canne, appât, pièce d'équipement de pêche, le livre Expert et les plans de camping : le vendeur et sa zone (de ta faction), le monstre avec sa zone et son niveau, la quête ou le coffre.
+- Te rappelle d'apprendre le rang suivant au bon moment : les maîtres de pêche de ta faction pour Apprenti et Compagnon, le livre *Expert Fishing - The Bass and You* vendu par Old Man Heming à Baie-du-Butin pour Expert, et la quête de Nat Pagle au Marécage d'Âprefange pour Artisan.
+- **Onglet Équipement** : toutes les cannes, appâts, pièces d'équipement de pêche et livres que tu peux obtenir, avec leur bonus, la compétence demandée, où les trouver et si tu les as. Un bouton masque ce que tu as déjà.
+- S'ouvre tout seul quand tu équipes une canne à pêche et se ferme quand tu la ranges. Tu peux le désactiver dans les réglages.
+- Les noms des objets et des zones viennent du jeu, dans la langue de ton client. L'interface est en français et en anglais.
+
+## Commandes
+
+- `/peche` ou `/fsh` : afficher ou cacher la fenêtre
+- `/peche equipement` ou `/fsh gear` : ouvrir l'onglet équipement
+- `/peche reset` : replacer la fenêtre à sa position de départ
+- `/peche minicarte` ou `/fsh minimap` : afficher ou cacher le bouton de la minicarte
+- `/peche aide` ou `/fsh help` : lister les commandes
+
+## Bouton de la minicarte et réglages
+
+- Un bouton se trouve autour de la minicarte : clic gauche pour ouvrir ou fermer la fenêtre, clic droit pour les réglages, et tu peux le faire glisser autour de la minicarte.
+- Assistant Pêche a sa page dans le menu du jeu : Options > AddOns > Assistant Pêche. Elle contient une case pour le bouton de la minicarte et une pour ouvrir la fenêtre quand tu équipes une canne à pêche.
+
+## Remarques
+
+- La banque n'est comptée qu'après l'avoir ouverte une fois dans la session.
+- La route suit le guide de la Pêche de Wowhead pour WoW Forever (mis à jour le 25 novembre 2026). La compétence de Pêche ne dépend que du nombre de poissons attrapés, pas de la zone.
+
+## Licence
+
+MIT. Créé par Aipickk.

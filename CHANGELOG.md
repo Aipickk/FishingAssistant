@@ -1,0 +1,31 @@
+# Changelog
+
+## 1.0.0
+
+- First release for WoW Forever (interface 16001).
+- Fishing route from 1 to 300 from Wowhead's guide (25 November 2026), with the zones for your faction.
+- Effective skill (skill plus pole, lure and gear bonus) and the skill at which no fish gets away in the zone.
+- Best pole you can get at your level and lure to use, with bag and bank counts.
+- Where to get every fishing item: vendor and zone (for your faction), monster with zone and level, quest, or container.
+- Rank reminders: trainers of your faction, the Expert book and its vendor, Nat Pagle's Artisan quest.
+- Gear tab with every pole, lure, fishing gear, book and camping blueprint.
+- Opens when you equip a fishing pole and closes when you take it off (can be turned off).
+- Minimap button and settings page in Options > AddOns.
+- English and French.
+
+---
+
+# Journal des modifications
+
+## 1.0.0
+
+- Première version pour WoW Forever (interface 16001).
+- Route de Pêche de 1 à 300 d'après le guide de Wowhead (25 novembre 2026), avec les zones de ta faction.
+- Compétence effective (compétence plus bonus de la canne, de l'appât et de l'équipement) et compétence à partir de laquelle plus aucun poisson ne s'échappe dans la zone.
+- Meilleure canne obtenable à ton niveau et appât à utiliser, avec le compte des sacs et de la banque.
+- Où trouver chaque objet de pêche : vendeur et zone (de ta faction), monstre avec sa zone et son niveau, quête ou coffre.
+- Rappel des rangs : maîtres de ta faction, le livre Expert et son vendeur, la quête Artisan de Nat Pagle.
+- Onglet Équipement avec toutes les cannes, appâts, pièces d'équipement de pêche, livres et plans de camping.
+- S'ouvre quand tu équipes une canne à pêche et se ferme quand tu la ranges (désactivable).
+- Bouton de la minicarte et page de réglages dans Options > AddOns.
+- Français et anglais.
