@@ -699,6 +699,27 @@ function ns.HideAuto()
     end
 end
 
+-- Opens the window glued to the right of another frame (the profession
+-- window). Returns true if this call opened it.
+function ns.ShowNextTo(anchor)
+    ns.CreateUI()
+    if frame:IsShown() or not anchor then
+        return false
+    end
+    frame:ClearAllPoints()
+    frame:SetPoint("TOPLEFT", anchor, "TOPRIGHT", 6, 0)
+    frame:Show()
+    ns.SelectTab(ns.db.tab or "step")
+    return true
+end
+
+function ns.HideAutoOpened()
+    if frame then
+        frame:Hide()
+        RestorePosition()
+    end
+end
+
 function ns.HideWindow()
     if frame then
         frame:Hide()

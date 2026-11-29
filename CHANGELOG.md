@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2
+
+- New: the window also opens next to the profession window when you open its Fishing tab, and closes when you switch to another profession.
+
 ## 1.0.1
 
 - Fix: Fishing is now also found through the skill list when the game's profession list does not include it.
@@ -20,6 +24,10 @@
 ---
 
 # Journal des modifications
+
+## 1.0.2
+
+- Nouveau : la fenêtre s'ouvre aussi à côté de la fenêtre de métier quand tu ouvres son onglet Pêche, et se ferme quand tu passes à un autre métier.
 
 ## 1.0.1
 

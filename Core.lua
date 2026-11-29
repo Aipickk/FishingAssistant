@@ -274,6 +274,87 @@ local function OnEquipmentChanged()
     end
 end
 
+----------------------------------------------------------------------
+-- Opening next to the profession window, on its Fishing tab
+----------------------------------------------------------------------
+
+local function ProfessionFrame()
+    return _G.ProfessionsFrame or _G.TradeSkillFrame
+end
+
+local function IsOurProfessionOpen()
+    if C_TradeSkillUI and C_TradeSkillUI.GetBaseProfessionInfo then
+        local info = C_TradeSkillUI.GetBaseProfessionInfo()
+        if info then
+            if info.professionID == ns.SKILL_LINE or info.skillLineID == ns.SKILL_LINE then
+                return true
+            end
+            local name = ns.GetSpellName(ns.PROFESSION_SPELL)
+            if name and info.professionName == name then
+                return true
+            end
+            return false
+        end
+    end
+    if GetTradeSkillLine then
+        local name = GetTradeSkillLine()
+        return name ~= nil and name == ns.GetSpellName(ns.PROFESSION_SPELL)
+    end
+    return false
+end
+
+local tradeOpened = false
+local watcher, seenOpen
+
+local function StopWatching()
+    if watcher then
+        watcher:Cancel()
+        watcher = nil
+    end
+    seenOpen = false
+end
+
+local function OnProfessionClosed()
+    if tradeOpened and ns.HideAutoOpened then
+        ns.HideAutoOpened()
+    end
+    tradeOpened = false
+    StopWatching()
+end
+
+-- The profession window can switch from one profession to another with
+-- its own tabs without closing. So while it is open, the window follows
+-- the profession it shows: it opens next to it on the Fishing tab, and
+-- the copy opened this way closes for any other profession.
+local function SyncWithProfession()
+    local anchor = ProfessionFrame()
+    local shown = anchor and anchor:IsShown()
+    if not shown then
+        if seenOpen then
+            OnProfessionClosed()
+        end
+        return
+    end
+    seenOpen = true
+    if ns.db.autoOpen and IsOurProfessionOpen() then
+        if not tradeOpened and ns.ShowNextTo then
+            tradeOpened = ns.ShowNextTo(anchor)
+        end
+    elseif tradeOpened then
+        if ns.HideAutoOpened then
+            ns.HideAutoOpened()
+        end
+        tradeOpened = false
+    end
+end
+
+local function OnProfessionShown()
+    SyncWithProfession()
+    if not watcher and C_Timer and C_Timer.NewTicker then
+        watcher = C_Timer.NewTicker(0.25, SyncWithProfession)
+    end
+end
+
 function ns.NextRankHint(skill, maxSkill)
     if maxSkill >= ns.MAX_SKILL then
         return nil
@@ -345,6 +426,14 @@ local function SafeRegister(event)
 end
 
 eventFrame:SetScript("OnEvent", function(_, event, arg1)
+    if event == "TRADE_SKILL_SHOW" then
+        C_Timer.After(0, OnProfessionShown)
+        ns.QueueRefresh()
+        return
+    elseif event == "TRADE_SKILL_CLOSE" then
+        OnProfessionClosed()
+        return
+    end
     if event == "PLAYER_EQUIPMENT_CHANGED" then
         OnEquipmentChanged()
         ns.QueueRefresh()
@@ -376,6 +465,8 @@ SafeRegister("GET_ITEM_INFO_RECEIVED")
 SafeRegister("PLAYER_LEVEL_UP")
 SafeRegister("PLAYER_EQUIPMENT_CHANGED")
 SafeRegister("UNIT_INVENTORY_CHANGED")
+SafeRegister("TRADE_SKILL_SHOW")
+SafeRegister("TRADE_SKILL_CLOSE")
 
 ----------------------------------------------------------------------
 -- Slash commands and addon compartment

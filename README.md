@@ -10,7 +10,7 @@
 - **Where to get them**: for every pole, lure, piece of fishing gear, the Expert book and the camping blueprints: the vendor and zone (for your faction), the monster with its zone and level, the quest, or the container.
 - Reminds you to train the next rank when you reach it: Fishing trainers of your faction for Apprentice and Journeyman, the book *Expert Fishing - The Bass and You* sold by Old Man Heming in Booty Bay for Expert, and Nat Pagle's quest in Dustwallow Marsh for Artisan.
 - **Gear tab**: every pole, lure, piece of fishing gear and book you can get, with its bonus, the skill it needs, where to get it and whether you have it. A button hides what you already have.
-- Opens by itself when you equip a fishing pole, and closes when you take it off. You can turn this off in the settings.
+- Opens by itself when you equip a fishing pole (and closes when you take it off), or next to the profession window when you open its Fishing tab (and closes when you switch to another profession). You can turn this off in the settings.
 - Item and zone names come from the game, so they appear in your client's language. The interface is in English and French.
 
 ## Commands
@@ -24,7 +24,7 @@
 ## Minimap button and settings
 
 - A button sits around the minimap: left click opens or closes the window, right click opens the settings, and you can drag it around the minimap.
-- Fishing Assistant has its own page in the game menu: Options > AddOns > Fishing Assistant. It has a checkbox for the minimap button and one for opening the window when you equip a fishing pole.
+- Fishing Assistant has its own page in the game menu: Options > AddOns > Fishing Assistant. It has a checkbox for the minimap button and one for opening the window automatically.
 
 ## Notes
 
@@ -49,7 +49,7 @@ MIT. Made by Aipickk.
 - **Où les trouver** : pour chaque canne, appât, pièce d'équipement de pêche, le livre Expert et les plans de camping : le vendeur et sa zone (de ta faction), le monstre avec sa zone et son niveau, la quête ou le coffre.
 - Te rappelle d'apprendre le rang suivant au bon moment : les maîtres de pêche de ta faction pour Apprenti et Compagnon, le livre *Expert Fishing - The Bass and You* vendu par Old Man Heming à Baie-du-Butin pour Expert, et la quête de Nat Pagle au Marécage d'Âprefange pour Artisan.
 - **Onglet Équipement** : toutes les cannes, appâts, pièces d'équipement de pêche et livres que tu peux obtenir, avec leur bonus, la compétence demandée, où les trouver et si tu les as. Un bouton masque ce que tu as déjà.
-- S'ouvre tout seul quand tu équipes une canne à pêche et se ferme quand tu la ranges. Tu peux le désactiver dans les réglages.
+- S'ouvre tout seul quand tu équipes une canne à pêche (et se ferme quand tu la ranges), ou à côté de la fenêtre de métier quand tu ouvres son onglet Pêche (et se ferme quand tu passes à un autre métier). Tu peux le désactiver dans les réglages.
 - Les noms des objets et des zones viennent du jeu, dans la langue de ton client. L'interface est en français et en anglais.
 
 ## Commandes
@@ -63,7 +63,7 @@ MIT. Made by Aipickk.
 ## Bouton de la minicarte et réglages
 
 - Un bouton se trouve autour de la minicarte : clic gauche pour ouvrir ou fermer la fenêtre, clic droit pour les réglages, et tu peux le faire glisser autour de la minicarte.
-- Assistant Pêche a sa page dans le menu du jeu : Options > AddOns > Assistant Pêche. Elle contient une case pour le bouton de la minicarte et une pour ouvrir la fenêtre quand tu équipes une canne à pêche.
+- Assistant Pêche a sa page dans le menu du jeu : Options > AddOns > Assistant Pêche. Elle contient une case pour le bouton de la minicarte et une pour l'ouverture automatique.
 
 ## Remarques
 

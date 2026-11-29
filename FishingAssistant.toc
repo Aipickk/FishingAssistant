@@ -4,7 +4,7 @@
 ## Notes: Shows where to fish from 1 to 300, your effective skill, the best pole and lure for you, and where to get every fishing item.
 ## Notes-frFR: Affiche où pêcher de 1 à 300, ta compétence effective, la meilleure canne et le meilleur appât pour toi, et où trouver chaque objet de pêche.
 ## Author: Aipickk
-## Version: 1.0.1
+## Version: 1.0.2
 ## Category: Professions
 ## Category-frFR: Métiers
 ## IconTexture: Interface\AddOns\FishingAssistant\Media\Logo
