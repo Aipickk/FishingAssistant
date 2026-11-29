@@ -330,6 +330,12 @@ local function IsOurProfessionOpen()
     return false
 end
 
+-- The window opened because a fishing pole is equipped stays tied to the
+-- pole, not to the profession window.
+function ns.KeepAfterProfession()
+    return autoOpened and hadPole and true or false
+end
+
 local tradeOpened = false
 local watcher, seenOpen, lastKey, suspended
 
@@ -360,12 +366,23 @@ local function OnProfessionClosed()
         ns.HideAutoOpened()
     end
     tradeOpened = false
-    -- A window the player had open before is shown again.
-    if suspended and ns.ResumeWindow then
+    -- Closing the profession window closes the assistants with it. A
+    -- window hidden for another profession stays closed, unless something
+    -- else still wants it open (Fishing: the pole is still equipped).
+    if suspended and ns.KeepAfterProfession and ns.KeepAfterProfession() and ns.ResumeWindow then
         ns.ResumeWindow()
     end
     suspended = false
     StopWatching()
+end
+
+-- A window already on screen for our profession (opened by hand, or
+-- shown again on its tab) now follows the profession window and closes
+-- with it.
+local function Adopt()
+    if not (ns.KeepAfterProfession and ns.KeepAfterProfession()) then
+        tradeOpened = true
+    end
 end
 
 -- The profession window can switch from one profession to another with
@@ -373,9 +390,10 @@ end
 -- the profession it shows stays on screen: ours opens next to it (or where
 -- the player moved it) on our tab, and for any other tab the copy we
 -- opened closes, while a window the player opened himself (minimap
--- button, command) is hidden until our tab comes back or the profession
--- window closes. This runs only when the shown profession changes, so the
--- player can still open our window by hand on another tab.
+-- button, command) is hidden until our tab comes back. Closing the
+-- profession window closes the assistants with it. This runs only when the
+-- shown profession changes, so the player can still open our window by
+-- hand on another tab.
 local function SyncWithProfession()
     local anchor = ProfessionFrame()
     local shown = anchor and anchor:IsShown()
@@ -397,8 +415,13 @@ local function SyncWithProfession()
                 ns.ResumeWindow()
             end
             suspended = false
-        elseif ns.db.autoOpen and not tradeOpened and ns.ShowNextTo then
-            tradeOpened = ns.ShowNextTo(anchor)
+            Adopt()
+        elseif ns.db.autoOpen and not tradeOpened then
+            if ns.IsWindowShown and ns.IsWindowShown() then
+                Adopt()
+            elseif ns.ShowNextTo then
+                tradeOpened = ns.ShowNextTo(anchor)
+            end
         end
     elseif tradeOpened then
         if ns.HideAutoOpened then
