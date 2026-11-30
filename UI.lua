@@ -324,6 +324,11 @@ local function BuildShell()
     ui.skillBar:SetWidth(INNER)
     ui.skillText = Text(ui.skillBar, "GameFontHighlightSmall", C.text)
     ui.skillText:SetPoint("CENTER")
+    -- Outlined, so it stays readable over the filled part of the bar.
+    local skillFont, skillSize = ui.skillText:GetFont()
+    if skillFont then
+        ui.skillText:SetFont(skillFont, skillSize, "OUTLINE")
+    end
 
     -- Rank banner (shown only when a new rank can be trained)
     ui.banner = Box(frame, C.banner, C.skillBar)
@@ -618,26 +623,96 @@ local function BuildShopPage()
     ui.bankNote:SetText(L["BANK_NOTE"])
 end
 
+-- One equipment line: name and count, then every detail on its own
+-- lines (bonus, skill, where to get it), never cut.
+local function GearRow(parent, width)
+    local row = CreateFrame("Frame", nil, parent)
+    row:SetWidth(width)
+    row:EnableMouse(true)
+
+    local hover = row:CreateTexture(nil, "BACKGROUND")
+    hover:SetAllPoints()
+    hover:SetColorTexture(1, 1, 1, 0.05)
+    hover:Hide()
+
+    row.icon = Icon(row, 26)
+    row.icon:SetPoint("TOPLEFT", 4, -4)
+
+    row.count = Text(row, "GameFontHighlight")
+    row.count:SetPoint("TOPRIGHT", -6, -9)
+    row.count:SetJustifyH("RIGHT")
+
+    row.name = Text(row, "GameFontHighlight")
+    row.name:SetPoint("TOPLEFT", row.icon, "TOPRIGHT", 8, -5)
+    row.name:SetPoint("RIGHT", row.count, "LEFT", -8, 0)
+
+    row.detail = Text(row, "GameFontHighlightSmall", C.muted, width - 50)
+    row.detail:SetPoint("TOPLEFT", row.name, "BOTTOMLEFT", 0, -4)
+    row.detail:SetSpacing(2)
+
+    row:SetScript("OnEnter", function(self)
+        hover:Show()
+        ShowTooltip(self)
+    end)
+    row:SetScript("OnLeave", function()
+        hover:Hide()
+        HideTooltip()
+    end)
+    return row
+end
+
 local function RefreshShopPage(skill)
     ui.hideDone.label:SetText(ns.db.hideDone and L["SHOW_ALL"] or L["HIDE_DONE"])
 
     local list = ns.GearList()
-    local shown, doneCount = 0, 0
+    local shown, doneCount, y = 0, 0, 0
     for _, entry in ipairs(list) do
-        local row = ui.shopRows[shown + 1]
-        if not row then
-            row = MaterialRow(ui.scrollChild, INNER - 18)
-            row:SetPoint("TOPLEFT", 0, -shown * ROW_HEIGHT)
-            ui.shopRows[shown + 1] = row
+        local have = ns.GetItemCount(entry.item)
+        if entry.kind == "pole" or entry.kind == "gear" then
+            local check = (C_Item and C_Item.IsEquippedItem) or IsEquippedItem
+            if check and check(entry.item) then
+                have = math.max(have, 1)
+            end
         end
-        local done = FillGearRow(row, entry, GearSubText(entry, true))
+        local done = have > 0
         if done then
             doneCount = doneCount + 1
         end
-        if done and ns.db.hideDone then
-            row:Hide()
-        else
+        if not (done and ns.db.hideDone) then
             shown = shown + 1
+            local row = ui.shopRows[shown]
+            if not row then
+                row = GearRow(ui.scrollChild, INNER - 18)
+                ui.shopRows[shown] = row
+            end
+            row.icon.texture:SetTexture(ns.GetItemIcon(entry.item) or QUESTION)
+            row.name:SetText(ns.GetItemName(entry.item) or L["LOADING"])
+            row.tipKind, row.tipID = "item", entry.item
+            row.count:SetText(tostring(have))
+            row.count:SetTextColor(unpack(done and C.green or C.red))
+            local lines = {}
+            local sub = GearSubText(entry, false)
+            if sub ~= "" then
+                lines[1] = sub
+            end
+            local where = ns.RecipeSourceText(entry.item)
+            if where then
+                lines[#lines + 1] = where
+            end
+            local height = 34
+            if #lines > 0 then
+                row.detail:SetText(table.concat(lines, "\n"))
+                row.detail:Show()
+                height = math.max(height, 4 + 5 + row.name:GetStringHeight() + 4 + row.detail:GetStringHeight() + 8)
+            else
+                row.detail:SetText("")
+                row.detail:Hide()
+            end
+            row:SetHeight(height)
+            row:ClearAllPoints()
+            row:SetPoint("TOPLEFT", 0, -y)
+            row:Show()
+            y = y + height
         end
     end
     for i = shown + 1, #ui.shopRows do
@@ -648,11 +723,12 @@ local function RefreshShopPage(skill)
     if shown == 0 then
         ui.shopEmpty:SetText(L["SHOPPING_NOTHING"])
         ui.shopEmpty:Show()
+        y = 40
     else
         ui.shopEmpty:Hide()
     end
 
-    ui.scrollChild:SetHeight(math.max(1, shown * ROW_HEIGHT))
+    ui.scrollChild:SetHeight(math.max(1, y))
     ScrollBy(0)
 end
 
@@ -756,7 +832,7 @@ local function BuildZonePage()
     ui.zoneDrop = drop
 
     -- The list itself, above everything else in the window.
-    local menu = Box(page, C.header, C.border)
+    local menu = Box(page, C.menu or C.bg, C.border) -- opaque: the list covers the page
     menu:SetFrameStrata("DIALOG")
     menu:SetPoint("TOPLEFT", drop, "BOTTOMLEFT", 0, -2)
     menu:SetWidth(width - 70)
