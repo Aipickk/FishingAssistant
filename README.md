@@ -38,6 +38,10 @@
 
 MIT. Made by Aipickk.
 
+## Fonts
+
+The window uses Space Grotesk, under the SIL Open Font License (license files in Media/Fonts).
+
 ---
 
 # Assistant Pêche
@@ -79,3 +83,7 @@ MIT. Made by Aipickk.
 ## Licence
 
 MIT. Créé par Aipickk.
+
+## Polices
+
+La fenêtre utilise Space Grotesk, sous licence SIL Open Font License (fichiers de licence dans Media/Fonts).

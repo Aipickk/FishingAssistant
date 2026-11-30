@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0
+
+- New look, "Abyss": deep-sea night blue with a turquoise and violet glow, so the window can be recognised at a glance.
+- New fonts: Space Grotesk for titles and text (SIL Open Font License, in Media\Fonts). If the game can't load them, it keeps its own font.
+
 ## 1.1.0
 
 - New **Fish here** tab: what you catch in the zone you are in, with the share of each catch, from Wowhead's records for WoW Forever (52 zones).
@@ -47,6 +52,11 @@
 ---
 
 # Journal des modifications
+
+## 1.2.0
+
+- Nouvelle apparence, « Abysses » : bleu nuit des grands fonds avec une lueur turquoise et violette, pour reconnaître la fenêtre au premier coup d'œil.
+- Nouvelles polices : Space Grotesk pour les titres et le texte (licence SIL Open Font License, dans Media\Fonts). Si le jeu ne peut pas les charger, il garde sa propre police.
 
 ## 1.1.0
 
