@@ -274,7 +274,7 @@ end
 local function BuildShell()
     frame = CreateFrame("Frame", "FishingAssistantFrame", UIParent, "BackdropTemplate")
     frame:SetSize(WIDTH, HEIGHT)
-    frame:SetFrameStrata("MEDIUM")
+    frame:SetFrameStrata("HIGH")
     frame:SetClampedToScreen(true)
     Paint(frame, C.bg, C.border)
     ns.ThemeDecorate(frame)
@@ -324,11 +324,9 @@ local function BuildShell()
     ui.skillBar:SetWidth(INNER)
     ui.skillText = Text(ui.skillBar, "GameFontHighlightSmall", C.text)
     ui.skillText:SetPoint("CENTER")
-    -- Outlined, so it stays readable over the filled part of the bar.
-    local skillFont, skillSize = ui.skillText:GetFont()
-    if skillFont then
-        ui.skillText:SetFont(skillFont, skillSize, "OUTLINE")
-    end
+    -- A dark shadow keeps it readable over the filled part of the bar.
+    ui.skillText:SetShadowColor(0, 0, 0, 1)
+    ui.skillText:SetShadowOffset(1, -1)
 
     -- Rank banner (shown only when a new rank can be trained)
     ui.banner = Box(frame, C.banner, C.skillBar)
@@ -479,9 +477,15 @@ local function RefreshStepPage(skill, bonus)
     local step = ns.STEPS[index]
     ui.stepLabel:SetText(string.format(L["CURRENT_STEP"], step.min, step.max))
     ui.recipeIcon.texture:SetTexture(ns.GetItemIcon(step.fish) or ns.GetSpellIcon(ns.PROFESSION_SPELL) or QUESTION)
+    -- A labelled step ("A capital city") shows its label as the title and
+    -- its zones on their own line below, so the title is never cut.
     local zones = ns.StepZones(step)
+    local zoneLine
     if step.label then
-        zones = L[step.label] .. (zones ~= "" and (" : " .. zones) or "")
+        if zones ~= "" then
+            zoneLine = string.format(L["ZONES_LINE"], zones)
+        end
+        zones = L[step.label]
     end
     ui.recipeName:SetText(zones)
     ui.recipe.tipKind, ui.recipe.tipID = "item", step.fish
@@ -489,11 +493,15 @@ local function RefreshStepPage(skill, bonus)
     ui.stepBar:SetValue((math.max(skill, step.min) - step.min) / (step.max - step.min))
 
     local effective = skill + (bonus or 0)
-    local lines = { string.format(L["EFFECTIVE"], effective, skill, bonus or 0) }
+    local lines = {}
+    if zoneLine then
+        lines[#lines + 1] = zoneLine
+    end
+    lines[#lines + 1] = string.format(L["EFFECTIVE"], effective, skill, bonus or 0)
     if effective >= step.safe then
-        lines[2] = string.format(L["SAFE_OK"], step.safe)
+        lines[#lines + 1] = string.format(L["SAFE_OK"], step.safe)
     else
-        lines[2] = string.format(L["SAFE_LOW"], step.safe)
+        lines[#lines + 1] = string.format(L["SAFE_LOW"], step.safe)
     end
     ui.source:SetText(table.concat(lines, "\n"))
     ui.tools:Hide()
@@ -645,6 +653,9 @@ local function GearRow(parent, width)
     row.name = Text(row, "GameFontHighlight")
     row.name:SetPoint("TOPLEFT", row.icon, "TOPRIGHT", 8, -5)
     row.name:SetPoint("RIGHT", row.count, "LEFT", -8, 0)
+    -- Long names go on two lines instead of being cut.
+    row.name:SetWordWrap(true)
+    row.name:SetMaxLines(2)
 
     row.detail = Text(row, "GameFontHighlightSmall", C.muted, width - 50)
     row.detail:SetPoint("TOPLEFT", row.name, "BOTTOMLEFT", 0, -4)
@@ -782,6 +793,9 @@ local function CatchRow(parent, width)
     row.name = Text(row, "GameFontHighlight")
     row.name:SetPoint("TOPLEFT", row.icon, "TOPRIGHT", 8, -5)
     row.name:SetPoint("RIGHT", row.share, "LEFT", -8, 0)
+    -- Long names go on two lines instead of being cut.
+    row.name:SetWordWrap(true)
+    row.name:SetMaxLines(2)
 
     row.detail = Text(row, "GameFontHighlightSmall", C.muted, width - 50)
     row.detail:SetPoint("TOPLEFT", row.name, "BOTTOMLEFT", 0, -6)

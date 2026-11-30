@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.2
+
+- Step tab: the step title is never cut any more ("A capital city"); its zones are listed on their own line below.
+- Step tab: shorter lure line ("Suggested lure"), so it is no longer cut.
+- Long item names ("Nat Pagle's Extreme Angler FC-5000") go on two lines instead of being cut.
+- The skill bar text now has a soft shadow instead of a thick outline: cleaner and still readable over the filled bar.
+- The window now sits above the game's unit frames and other buttons, which no longer show through it.
+
 ## 1.2.1
 
 - Fix: the zone list (drop-down) is now opaque, so the zone names no longer mix with the text behind them.
@@ -62,6 +70,14 @@
 ---
 
 # Journal des modifications
+
+## 1.2.2
+
+- Onglet Étape : le titre de l'étape n'est plus coupé (« Une capitale ») ; ses zones sont écrites sur une ligne à part en dessous.
+- Onglet Étape : ligne d'appât plus courte (« Appât conseillé »), elle n'est plus coupée.
+- Les noms d'objets longs (« FC-5000 de Nat Pagle, pêcheur de l'extrême ») passent sur deux lignes au lieu d'être coupés.
+- Le texte de la barre de compétence a maintenant une ombre légère au lieu d'un contour épais : plus net, toujours lisible sur la barre remplie.
+- La fenêtre passe au-dessus des cadres de personnage du jeu et des autres boutons, qui ne s'affichent plus par-dessus.
 
 ## 1.2.1
 
