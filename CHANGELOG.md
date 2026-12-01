@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.3
+
+- French client: the names of vendors, trainers, monsters, quests and containers are now in French ("Kah Cours-la-Brume", "Harn Jette-Loin"). Names WoW Forever added since Classic stay in English for now.
+
 ## 1.2.2
 
 - Step tab: the step title is never cut any more ("A capital city"); its zones are listed on their own line below.
