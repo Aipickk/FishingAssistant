@@ -216,6 +216,14 @@ local function GearSubText(entry, withSource)
     if entry.min and entry.min > 1 then
         parts[#parts + 1] = string.format(L["MIN_SKILL"], entry.min)
     end
+    if entry.level and entry.level > 1 then
+        parts[#parts + 1] = string.format(L["MIN_LEVEL"], entry.level)
+    end
+    if entry.kind == "enchant" and entry.enchanting then
+        parts[#parts + 1] = string.format(L["ENCHANT_NOTE"], entry.enchanting)
+    elseif entry.kind == "food" then
+        parts[#parts + 1] = L["FOOD_NOTE"]
+    end
     if withSource then
         local where = ns.RecipeSourceText(entry.item, 1)
         if where then
@@ -506,6 +514,10 @@ local function RefreshStepPage(skill, bonus)
         lines[#lines + 1] = string.format(L["SAFE_OK"], step.safe)
     else
         lines[#lines + 1] = string.format(L["SAFE_LOW"], step.safe)
+        local food = ns.BestFood()
+        if food then
+            lines[#lines + 1] = string.format(L["FOOD_TIP"], ns.GetItemName(food.item) or L["LOADING"], food.boost)
+        end
     end
     ui.source:SetText(table.concat(lines, "\n"))
     ui.tools:Hide()
@@ -713,6 +725,10 @@ local function RefreshShopPage(skill)
             local where = ns.RecipeSourceText(entry.item)
             if where then
                 lines[#lines + 1] = where
+            end
+            local cook = ns.CookText(entry)
+            if cook then
+                lines[#lines + 1] = cook
             end
             local height = 34
             if #lines > 0 then

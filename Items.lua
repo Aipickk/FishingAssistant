@@ -27,6 +27,18 @@ local data = {
     [16083] = { vendors = { { "Old Man Heming", { 33 }, "AH" } } },
     [273141] = { drops = { { "Gelihast", { 719 }, "26" } } },
     [273119] = { drops = { { "Jammal'an the Prophet", { 1477 }, "54" } } },
+    -- 1.4.0 (Wowhead Forever, 3 December 2026)
+    [11152] = { drops = { { "Torn Fin Tidehunter", { 267 }, "31-32" }, { "Torn Fin Oracle", { 267 }, "30-31" } }, dropCount = 5 },
+    [286732] = { quests = { { "Bottles and Baubles", 99143, 12, 7, 1 } } },
+    [279967] = { note = "FROM_TRAINER" },
+    [8957] = { vendors = { { "Talaelar", { 1657 }, "A" }, { "Wigcik", { 33 }, "AH" }, { "Kilxx", { 17 }, "AH" }, { "Vernon Hale", { 44 }, "A" }, { "Wik'Tar", { 331 }, "H" }, { "Lard", { 47 }, "H" }, { "Himmik", { 618 }, "AH" } } },
+    [4594] = { vendors = { { "Talaelar", { 1657 }, "A" }, { "Wigcik", { 33 }, "AH" }, { "Kilxx", { 17 }, "AH" }, { "Vernon Hale", { 44 }, "A" }, { "Wik'Tar", { 331 }, "H" }, { "Lard", { 47 }, "H" }, { "Himmik", { 618 }, "AH" } } },
+    [4593] = { vendors = { { "Talaelar", { 1657 }, "A" }, { "Wigcik", { 33 }, "AH" }, { "Kilxx", { 17 }, "AH" }, { "Vernon Hale", { 44 }, "A" }, { "Wik'Tar", { 331 }, "H" }, { "Lard", { 47 }, "H" }, { "Himmik", { 618 }, "AH" } } },
+    [6330] = { vendors = { { "Catherine Leland", { 1519 }, "A" }, { "Sewa Mistrunner", { 1638 }, "H" }, { "Ronald Burch", { 1497 }, "H" }, { "Kilxx", { 17 }, "AH" }, { "Lindea Rabonne", { 267 }, "A" }, { "Derak Nightfall", { 267 }, "H" }, { "Gritta Chumwater", { 16591 }, "AH" } } },
+    [6369] = { vendors = { { "Tansy Puddlefizz", { 1537 }, "A" }, { "Shankys", { 1637 }, "H" }, { "Lizbeth Cromwell", { 1497 }, "H" }, { "Kelsey Yance", { 33 }, "AH" }, { "Stuart Fleming", { 11 }, "A" }, { "Heldan Galesong", { 148 }, "A" }, { "Wulan", { 405 }, "H" }, { "Wik'Tar", { 331 }, "H" } } },
+    [5485] = { vendors = { { "Laird", { 148 }, "A" } } },
+    [6329] = { vendors = { { "Khara Deepwater", { 38 }, "A" } } },
+    [13941] = { vendors = { { "Kelsey Yance", { 33 }, "AH" } } },
 }
 for id, src in pairs(data) do
     ns.SOURCES[id] = src

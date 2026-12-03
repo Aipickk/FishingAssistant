@@ -8,6 +8,9 @@ if GetLocale() ~= "frFR" then return end
 -- Classic, from Wowhead's French WoW Forever pages. Generated: do not edit
 -- by hand.
 ns.NAMES_FR = {
+    ["Torn Fin Tidehunter"] = "Chasse-marée Aileron déchiré",
+    ["Torn Fin Oracle"] = "Oracle Aileron déchiré",
+    ["Bottles and Baubles"] = "Appâts de pacotille",
     ["Androl Oakhand"] = "Androl Chênemain",
     ["Baelann Swiftcurrent"] = "Baelann Vif-Courant",
     ["Barrens Giraffe"] = "Girafe des Tarides",

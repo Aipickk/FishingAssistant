@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.0
+
+- Gear tab: the foods that raise Fishing for a while, from Wowhead's Fishing guide for Forever (2 December 2026): Shiny Silver Coin (+30, Alliance quest Bottles and Baubles in Elwynn Forest), Spinefin Halibut and Filet of Redgill (+18), Rockscale Cod (+12), Bristle Whisker Catfish (+8), Fillet of Frenzy (+5) and Loch Frenzy Delight (+3). Each one shows the character level it needs, the vendors that sell it, and the Cooking skill and recipe vendors to make it yourself.
+- Gear tab: Formula: Enchant Gloves - Fishing (+2, Enchanting 145), dropped by the Torn Fin murlocs of Hillsbrad Foothills.
+- Gear tab: the Fish Bowl camp object (Fishing 20), learned from Fishing trainers.
+- Step tab: when fish still get away, the addon tells you if you have a Fishing food in your bags.
+
 ## 1.3.0
 
 - Your schools on the maps: Wowhead does not have the school locations for WoW Forever yet, so the addon remembers the schools you fish. Each catch from a school saves the spot you fished it from, shown on the world map and around the minimap. Hover an icon to see how many times you fished there, when, and what that kind of school gave you. Works in every language; nothing is saved in dungeons.

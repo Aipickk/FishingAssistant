@@ -420,6 +420,33 @@ function ns.BestLure(skill)
     return bought or owned
 end
 
+-- Best fishing food in the player's bags that their level allows, or nil.
+function ns.BestFood()
+    local level = UnitLevel and UnitLevel("player") or 60
+    local best
+    for _, e in ipairs(ns.FISHING_ITEMS) do
+        if e.kind == "food" and (e.level or 1) <= level and ns.GetItemCount(e.item) > 0
+            and (not best or e.boost > best.boost) then
+            best = e
+        end
+    end
+    return best
+end
+
+-- "Cook it (Cooking 100): recipe sold by ..." for a fishing food, or nil.
+function ns.CookText(entry)
+    local cook = entry.cook
+    if not cook then
+        return nil
+    end
+    local src = cook[2] and ns.SOURCES[cook[2]]
+    local vendors = src and ns.VendorText(src.vendors, 2) or ""
+    if vendors ~= "" then
+        return string.format(ns.L["COOK_RECIPE"], cook[1], vendors)
+    end
+    return string.format(ns.L["COOK_SKILL"], cook[1])
+end
+
 -- Every fishing item the player's faction can get, in the order of the data.
 function ns.GearList()
     local list = {}

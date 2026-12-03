@@ -1,7 +1,7 @@
 local _, ns = ...
 
 -- Leveling route from 1 to 300, from Wowhead's Fishing guide for
--- WoW Forever (updated 25 November 2026). Fishing skill only depends on
+-- WoW Forever (updated 2 December 2026, same zones). Fishing skill only depends on
 -- the number of fish you catch, not on the zone, so the route picks zones
 -- where fish stop getting away at the right skill.
 --   min, max : skill range of the step
@@ -45,6 +45,12 @@ ns.TRAINERS = {
 -- Fishing items: kind, fishing bonus, fishing skill needed to use it,
 -- faction ("A" or "H" when only one faction can get it), "buy" for
 -- lures sold by vendors.
+--   food    : temporary Fishing boost; level = character level needed,
+--             cook = { Cooking skill, recipe item } when the player can cook it
+--   enchant : gloves enchantment (spell ID) taught by the formula, with
+--             the Enchanting skill it needs
+-- Foods, enchantment and Fish Bowl: Wowhead's Fishing guide for Forever
+-- (updated 2 December 2026), sources checked on Wowhead on 3 December 2026.
 ns.FISHING_ITEMS = {
     { item = 6256,   kind = "pole", boost = 0,   min = 1 },   -- Fishing Pole
     { item = 12225,  kind = "pole", boost = 3,   min = 1,   side = "A" }, -- Blump Family Fishing Pole (Alliance quest)
@@ -64,7 +70,16 @@ ns.FISHING_ITEMS = {
     { item = 19972,  kind = "gear", boost = 5,   min = 1 },   -- Lucky Fishing Hat
     { item = 19969,  kind = "gear", boost = 5,   min = 1 },   -- Nat Pagle's Extreme Anglin' Boots
     { item = 19971,  kind = "gear", boost = 5,   min = 150 }, -- High Test Eternium Fishing Line
+    { item = 11152,  kind = "enchant", boost = 2, min = 1, enchant = 13620, enchanting = 145 }, -- Formula: Enchant Gloves - Fishing
+    { item = 286732, kind = "food", boost = 30, min = 1, level = 1, side = "A" }, -- Shiny Silver Coin (Alliance quest)
+    { item = 8957,   kind = "food", boost = 18, min = 1, level = 45 },             -- Spinefin Halibut
+    { item = 13930,  kind = "food", boost = 18, min = 1, level = 35, cook = { 225, 13941 } }, -- Filet of Redgill
+    { item = 4594,   kind = "food", boost = 12, min = 1, level = 25, cook = { 175, 6369 } },  -- Rockscale Cod
+    { item = 4593,   kind = "food", boost = 8,  min = 1, level = 15, cook = { 100, 6330 } },  -- Bristle Whisker Catfish
+    { item = 5476,   kind = "food", boost = 5,  min = 1, level = 5,  cook = { 50, 5485 }, side = "A" }, -- Fillet of Frenzy
+    { item = 6316,   kind = "food", boost = 3,  min = 1, level = 5,  cook = { 50, 6329 }, side = "A" }, -- Loch Frenzy Delight
     { item = 16083,  kind = "book", min = 125 },              -- Expert Fishing - The Bass and You
+    { item = 279967, kind = "camp", min = 20 },               -- Fish Bowl (learned from Fishing trainers)
     { item = 273141, kind = "camp", min = 140 },              -- Blueprint: Fishing Rack
     { item = 273119, kind = "camp", min = 300 },              -- Blueprint: Fishing Hut
 }
