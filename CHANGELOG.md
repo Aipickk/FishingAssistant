@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0
+
+- Your schools on the maps: Wowhead does not have the school locations for WoW Forever yet, so the addon remembers the schools you fish. Each catch from a school saves the spot you fished it from, shown on the world map and around the minimap. Hover an icon to see how many times you fished there, when, and what that kind of school gave you. Works in every language; nothing is saved in dungeons.
+- New settings for the world map and the minimap, and new commands: /fsh map, /fsh clear.
+
 ## 1.2.4
 
 - French client: the names WoW Forever added since Classic (vendors, trainers, monsters and quests) are now in French too, from Wowhead's French WoW Forever pages.

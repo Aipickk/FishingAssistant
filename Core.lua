@@ -752,6 +752,14 @@ SlashCmdList["FISHINGASSISTANT"] = function(msg)
     elseif msg == "minimap" or msg == "minicarte" then
         local m = ns.db.minimap or {}
         ns.SetMinimapButtonShown(m.hide == true)
+    elseif msg == "map" or msg == "carte" then
+        local show = not (ns.db.poolsMap ~= false or ns.db.poolsMinimap ~= false)
+        ns.SetNodeOption("poolsMap", show)
+        ns.SetNodeOption("poolsMinimap", show)
+        ns.Print(show and L["NODES_ON"] or L["NODES_OFF"])
+    elseif msg == "clear" or msg == "effacer" then
+        ns.ClearNodes()
+        ns.Print(L["NODES_CLEARED"])
     elseif msg == "help" or msg == "aide" or msg == "?" then
         ns.Print(L["HELP"])
     else

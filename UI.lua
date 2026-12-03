@@ -12,7 +12,11 @@ local ROW_HEIGHT = 34
 local MENU_ROW = 20
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 local LOGO = "Interface\\AddOns\\FishingAssistant\\Media\\Logo"
-ns.OPTIONS = { logo = LOGO, angle = 295, checks = { { "AUTO_OPEN", function() return ns.db.autoOpen end, function(v) ns.db.autoOpen = v end } } }
+ns.OPTIONS = { logo = LOGO, angle = 295, checks = {
+    { "AUTO_OPEN", function() return ns.db.autoOpen end, function(v) ns.db.autoOpen = v end },
+    { "OPT_NODES_MAP", function() return ns.db.poolsMap ~= false end, function(v) ns.SetNodeOption("poolsMap", v) end },
+    { "OPT_NODES_MINIMAP", function() return ns.db.poolsMinimap ~= false end, function(v) ns.SetNodeOption("poolsMinimap", v) end },
+} }
 local QUESTION = "Interface\\Icons\\INV_Misc_QuestionMark"
 
 -- Lake palette: deep water with teal and sand accents.

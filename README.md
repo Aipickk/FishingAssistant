@@ -13,6 +13,7 @@
 - **Fish here tab**: what you catch in the zone you are in and the share of each catch (from Wowhead's records for WoW Forever, 52 zones). For each catch: the Cooking recipes that use it, with the Cooking skill they need, whether you know them, and where to learn them (vendor and zone, monster, quest); the fish that mostly come from schools; the containers to open; quest items; and the other professions that use it. A drop-down list lets you pick any other zone.
 - Opens by itself when you equip a fishing pole (and closes when you take it off), or next to the profession window when you open its Fishing tab (and closes when you switch to another profession). You can turn this off in the settings.
 - Item and zone names come from the game, so they appear in your client's language. The interface is in English and French.
+- **Your schools on the maps**: Wowhead does not know where the schools of fish are in WoW Forever yet, so the addon remembers the ones you fish: every catch from a school (Oily Blackmouth, Firefin Snapper, Sagefish, Stonescale Eel, Floating Wreckage, Oil Spill...) saves the spot you fished it from. Open the world map to see them as icons; hover one to see how many times you fished there, when, and what that kind of school gave you. The schools around you also show on the minimap. Schools are recognised by their game object (or their English or French name), and nothing is saved in dungeons.
 
 ## Commands
 
@@ -21,12 +22,14 @@
 - `/fsh here` or `/peche ici`: open the fish of the zone tab
 - `/fsh reset`: move the window back to its default position
 - `/fsh minimap` or `/peche minicarte`: show or hide the minimap button
+- `/fsh map` or `/peche carte`: show or hide the schools you fished on the world map and the minimap
+- `/fsh clear` or `/peche effacer`: erase the schools saved on the maps
 - `/fsh help` or `/peche aide`: list the commands
 
 ## Minimap button and settings
 
 - A button sits around the minimap: left click opens or closes the window, right click opens the settings, and you can drag it around the minimap.
-- Fishing Assistant has its own page in the game menu: Options > AddOns > Fishing Assistant. It has a checkbox for the minimap button and one for opening the window automatically.
+- Fishing Assistant has its own page in the game menu: Options > AddOns > Fishing Assistant. It has a checkbox for the minimap button, one for opening the window automatically, and one each for the schools on the world map and on the minimap.
 
 ## Notes
 
@@ -63,6 +66,7 @@ The window uses Space Grotesk, under the SIL Open Font License (license files in
 - **Onglet Poissons ici** : ce que tu pêches dans ta zone et la part de chaque prise (relevés Wowhead pour WoW Forever, 52 zones). Pour chaque prise : les recettes de Cuisine qui l'utilisent, avec la compétence de Cuisine demandée, si tu les connais et où les apprendre (vendeur et zone, monstre, quête) ; les poissons qui viennent surtout des bancs ; ce qui s'ouvre ; les objets de quête ; et les autres métiers qui l'utilisent. Une liste déroulante permet de choisir n'importe quelle autre zone.
 - S'ouvre tout seul quand tu équipes une canne à pêche (et se ferme quand tu la ranges), ou à côté de la fenêtre de métier quand tu ouvres son onglet Pêche (et se ferme quand tu passes à un autre métier). Tu peux le désactiver dans les réglages.
 - Les noms des objets et des zones viennent du jeu, dans la langue de ton client. L'interface est en français et en anglais.
+- **Tes bancs sur les cartes** : Wowhead ne sait pas encore où sont les bancs de poissons dans WoW Forever, alors l'addon retient ceux que tu pêches : chaque prise dans un banc (bouches-noires huileux, lutjans de nagefeu, sagerelles, anguilles pierre-écaille, débris flottants, nappe de pétrole…) enregistre l'endroit d'où tu l'as pêché. Ouvre la carte du monde pour les voir sous forme d'icônes ; passe la souris sur l'une d'elles pour voir combien de fois tu as pêché là, quand, et ce que ce type de banc t'a donné. Les bancs autour de toi s'affichent aussi sur la minicarte. Les bancs sont reconnus par leur objet de jeu (ou leur nom anglais ou français), et rien n'est enregistré dans les donjons.
 
 ## Commandes
 
@@ -71,12 +75,14 @@ The window uses Space Grotesk, under the SIL Open Font License (license files in
 - `/peche ici` ou `/fsh here` : ouvrir l'onglet des poissons de la zone
 - `/peche reset` : replacer la fenêtre à sa position de départ
 - `/peche minicarte` ou `/fsh minimap` : afficher ou cacher le bouton de la minicarte
+- `/peche carte` ou `/fsh map` : afficher ou cacher les bancs pêchés sur la carte du monde et la minicarte
+- `/peche effacer` ou `/fsh clear` : effacer les bancs enregistrés sur les cartes
 - `/peche aide` ou `/fsh help` : lister les commandes
 
 ## Bouton de la minicarte et réglages
 
 - Un bouton se trouve autour de la minicarte : clic gauche pour ouvrir ou fermer la fenêtre, clic droit pour les réglages, et tu peux le faire glisser autour de la minicarte.
-- Assistant Pêche a sa page dans le menu du jeu : Options > AddOns > Assistant Pêche. Elle contient une case pour le bouton de la minicarte et une pour l'ouverture automatique.
+- Assistant Pêche a sa page dans le menu du jeu : Options > AddOns > Assistant Pêche. Elle contient une case pour le bouton de la minicarte, une pour l'ouverture automatique, une pour les bancs sur la carte du monde et une pour ceux de la minicarte.
 
 ## Remarques
 
