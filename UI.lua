@@ -927,6 +927,10 @@ local function BuildZonePage()
     ui.zoneEmpty = Text(child, "GameFontHighlight", C.muted, width - 30)
     ui.zoneEmpty:SetPoint("TOPLEFT", 8, -10)
 
+    -- Fishing needed in the zone, above its catches.
+    ui.zoneSkill = Text(child, "GameFontHighlightSmall", C.text, width - 34)
+    ui.zoneSkill:SetPoint("TOPLEFT", 8, -6)
+
     ui.zoneCredit = Text(page, "GameFontDisableSmall", C.muted, width)
     ui.zoneCredit:SetPoint("BOTTOMLEFT", 2, 2)
     ui.zoneCredit:SetText(L["ZONE_CREDIT"])
@@ -996,7 +1000,33 @@ function ns.OpenZoneMenu()
     ui.zoneMenu:Show()
 end
 
-local function RefreshZonePage()
+-- Text of the Fishing needed in a zone for an effective skill, or nil.
+local function ZoneSkillText(areaID, effective)
+    local need = areaID and ns.ZONE_SKILL[areaID]
+    if not need then
+        return nil
+    end
+    local min, safe, part = need[1], need[2], need[3]
+    local lines = {}
+    if min > 1 then
+        local color = (effective and effective >= min) and "|cff6bdb66" or "|cffee6b59"
+        lines[#lines + 1] = string.format(L["ZONE_MIN"], color .. min .. "|r")
+    end
+    local color = (effective and effective >= safe) and "|cff6bdb66" or "|cffee6b59"
+    lines[#lines + 1] = string.format(L["ZONE_SAFE"], color .. safe .. "|r")
+    if safe >= 425 then
+        lines[#lines + 1] = L["ZONE_SAFE_425"]
+    end
+    if part then
+        lines[#lines + 1] = L[part]
+    end
+    if effective then
+        lines[#lines + 1] = string.format(L["ZONE_YOUR_SKILL"], effective)
+    end
+    return table.concat(lines, "\n")
+end
+
+local function RefreshZonePage(skill, bonus)
     local here = ns.CurrentCatchZone()
     local areaID = ns.zoneView or here
     local data = areaID and ns.ZONE_CATCHES[areaID]
@@ -1014,6 +1044,16 @@ local function RefreshZonePage()
 
     local y = 0
     local count = 0
+    local effective = skill and (skill + (bonus or 0)) or nil
+    local skillText = data and ZoneSkillText(areaID, effective)
+    if skillText then
+        ui.zoneSkill:SetText(skillText)
+        ui.zoneSkill:Show()
+        y = 6 + ui.zoneSkill:GetStringHeight() + 8
+    else
+        ui.zoneSkill:SetText("")
+        ui.zoneSkill:Hide()
+    end
     if data then
         if data.total < 1000 then
             ui.zoneInfo:SetText(L["ZONE_FEW"])
@@ -1222,7 +1262,7 @@ function ns.Refresh()
     if ns.db.tab == "shop" then
         RefreshShopPage(skill)
     elseif ns.db.tab == "zone" then
-        RefreshZonePage()
+        RefreshZonePage(skill, bonus)
     else
         RefreshStepPage(skill, bonus)
     end

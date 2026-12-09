@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.0
+
+- Fish here tab: at the top, the Fishing the zone needs, from the table of Wowhead's Fishing guide for Forever (4 December 2026): the skill needed to fish there and the skill from which no fish gets away (25, 75, 150, 225, 300 or 425), in green when your effective Fishing is enough and in red when it is not, with your effective Fishing below.
+- The parts of a zone with other values are named: Jaguero Isle in Stranglethorn Vale (300), the Bay of Storms, Hetaera's Clutch and Scalebeard's Cave in Azshara and Jademir Lake in Feralas (425).
+- 425 zones (Burning Steppes, Deadwind Pass, Eastern Plaguelands, Silithus, Winterspring): a line says that players report fish can still get away at 425.
+
 ## 1.4.0
 
 - Gear tab: the foods that raise Fishing for a while, from Wowhead's Fishing guide for Forever (2 December 2026): Shiny Silver Coin (+30, Alliance quest Bottles and Baubles in Elwynn Forest), Spinefin Halibut and Filet of Redgill (+18), Rockscale Cod (+12), Bristle Whisker Catfish (+8), Fillet of Frenzy (+5) and Loch Frenzy Delight (+3). Each one shows the character level it needs, the vendors that sell it, and the Cooking skill and recipe vendors to make it yourself.
@@ -90,6 +96,12 @@
 ---
 
 # Journal des modifications
+
+## 1.5.0
+
+- Onglet Poissons ici : en haut, la Pêche que demande la zone, d'après le tableau du guide Pêche de Wowhead pour Forever (4 décembre 2026) : la compétence pour y pêcher et celle à partir de laquelle plus aucun poisson ne s'échappe (25, 75, 150, 225, 300 ou 425), en vert si ta Pêche effective suffit et en rouge sinon, avec ta Pêche effective en dessous.
+- Les parties de zone qui ont d'autres valeurs sont nommées : l'île de Jaguero dans la vallée de Strangleronce (300), la baie des tempêtes, Hetaera's Clutch et Scalebeard's Cave en Azshara et le lac des Jademir à Féralas (425).
+- Zones à 425 (steppes Ardentes, défilé de Deuillevent, Maleterres de l'Est, Silithus, Berceau-de-l'Hiver) : une ligne précise que, d'après des joueurs, des poissons peuvent encore s'échapper à 425.
 
 ## 1.2.2
 

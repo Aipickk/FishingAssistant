@@ -20,6 +20,35 @@ ns.STEPS = {
       zones = { N = { 440 } } },
 }
 
+-- Fishing needed in each zone, from the "Fishing Requirements by Zone"
+-- table of Wowhead's Fishing guide for WoW Forever (4 December 2026):
+-- [area ID] = { skill needed to fish there, skill from which no fish gets
+-- away, text key of a part of the zone with another value (optional) }.
+ns.ZONE_SKILL = {
+    -- 1 / 25: starting zones
+    [1] = { 1, 25 }, [14] = { 1, 25 }, [12] = { 1, 25 }, [215] = { 1, 25 },
+    [141] = { 1, 25 }, [85] = { 1, 25 }, [16593] = { 1, 25 },
+    -- 1 / 75
+    [17] = { 1, 75 }, [148] = { 1, 75 }, [1657] = { 1, 75 }, [1537] = { 1, 75 },
+    [38] = { 1, 75 }, [1637] = { 1, 75 }, [130] = { 1, 75 }, [1519] = { 1, 75 },
+    [1638] = { 1, 75 }, [1497] = { 1, 75 }, [40] = { 1, 75 },
+    -- 55 / 150
+    [331] = { 55, 150 }, [10] = { 55, 150 }, [267] = { 55, 150 },
+    [44] = { 55, 150 }, [406] = { 55, 150 }, [11] = { 55, 150 },
+    -- 130 / 225 (Jaguero Isle in Stranglethorn Vale: 205 / 300)
+    [36] = { 130, 225 }, [45] = { 130, 225 }, [405] = { 130, 225 },
+    [15] = { 130, 225 }, [33] = { 130, 225, "PART_JAGUERO" }, [8] = { 130, 225 },
+    [400] = { 130, 225 },
+    -- 205 / 300 (Azshara's Bay of Storms, Hetaera's Clutch and Scalebeard's
+    -- Cave, and Feralas' Jademir Lake: 330 / 425)
+    [16] = { 205, 300, "PART_AZSHARA" }, [361] = { 205, 300 },
+    [357] = { 205, 300, "PART_JADEMIR" }, [47] = { 205, 300 }, [493] = { 205, 300 },
+    [440] = { 205, 300 }, [490] = { 205, 300 }, [28] = { 205, 300 },
+    -- 330 / 425 (players report that fish can still get away at 425)
+    [46] = { 330, 425 }, [41] = { 330, 425 }, [139] = { 330, 425 },
+    [1377] = { 330, 425 }, [618] = { 330, 425 }, [1977] = { 330, 425 },
+}
+
 -- Ranks. Apprentice and Journeyman come from Fishing trainers; Expert from
 -- a book; Artisan from a quest.
 ns.RANKS = {
