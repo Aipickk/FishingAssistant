@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.1
+
+- Fix: the first time you opened the window after logging in, some of its texts could stay empty until a /reload. The window's fonts now load as soon as you log in, and its texts are written again once the fonts are ready.
+
 ## 1.5.0
 
 - Fish here tab: at the top, the Fishing the zone needs, from the table of Wowhead's Fishing guide for Forever (4 December 2026): the skill needed to fish there and the skill from which no fish gets away (25, 75, 150, 225, 300 or 425), in green when your effective Fishing is enough and in red when it is not, with your effective Fishing below.
